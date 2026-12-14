@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hull《期权、期货及其他衍生产品》全书交互实验室</title>
+<style>
+:root{
+  --bg:#f4f6fa;--side:#0f172a;--side-ink:#cbd5e1;--card:#ffffff;--ink:#17202a;
+  --muted:#64748b;--border:#e2e8f0;--blue:#2563eb;--teal:#0d9488;--red:#dc2626;--amber:#d97706;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;flex:0 0 270px;background:var(--side);color:var(--side-ink);padding:18px 14px;overflow-y:auto;position:sticky;top:0;height:100vh}
+.brand{padding:0 6px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand h1{margin:0;font-size:16px;color:#fff;line-height:1.35}
+.brand p{margin:5px 0 0;font-size:12px;color:#94a3b8}
+.nav-toggle{display:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.part{margin-bottom:14px}
+.part-title{font-size:11.5px;font-weight:700;color:#94a3b8;letter-spacing:.03em;padding:4px 8px;text-transform:uppercase}
+.ch-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:none;background:transparent;color:var(--side-ink);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;text-align:left;transition:all .15s}
+.ch-btn:hover:not(.locked){background:rgba(255,255,255,.08);color:#fff}
+.ch-btn.active{background:var(--blue);color:#fff;font-weight:600}
+.ch-btn.locked{opacity:.42;cursor:not-allowed}
+.tag{font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.12);color:#e2e8f0;white-space:nowrap}
+.ch-btn.active .tag{background:rgba(255,255,255,.24);color:#fff}
+.main{flex:1;padding:22px 26px;max-width:1160px;min-width:0}
+@media(max-width:860px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex:none;padding:12px 14px}
+  .brand{padding:0;border-bottom:none;margin-bottom:0}
+  .nav-toggle{display:inline-block}
+  #nav-root{display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+  #nav-root.open{display:block}
+  .main{padding:12px}
+  canvas{height:260px}
+}
+/* Shared chapter lab styles */
+.ch-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.ch-head h2{margin:0;font-size:21px}
+.ch-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tab{border:1px solid var(--border);background:#fff;color:#475569;padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.tab:hover{border-color:#94a3b8;color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.card h3{margin:0 0 11px;font-size:15px}
+.row{margin-bottom:12px}
+.rh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.val{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.sb{border:1px solid var(--border);background:#f8fafc;color:#1e293b;padding:7px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600}
+.sb.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.chip{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:4px 9px;border-radius:99px;font-size:12px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+canvas{width:100%;height:330px;display:block;border-radius:9px;background:#fcfdff;border:1px solid var(--border);touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.scrub-hint{font-size:11.5px;color:#2563eb;background:#eff6ff;padding:2px 8px;border-radius:99px;font-weight:600}
+.card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card-hd h3{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.kpi{background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:9px 11px}
+.kpi .lb{font-size:11.5px;color:var(--muted)}
+.kpi .nm{font-size:16.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.g{color:var(--teal)}.r{color:var(--red)}.a{color:var(--amber)}
+.tip{margin-top:11px;padding:10px 12px;border-radius:9px;font-size:13px;border-left:4px solid var(--blue);background:#eff6ff}
+.tip.g{border-color:var(--teal);background:#f0fdfa}
+.tip.a{border-color:var(--amber);background:#fffbeb}
+.tip.r{border-color:var(--red);background:#fef2f2}
+.step{display:flex;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:#f8fafc;margin-top:8px;font-size:13px}
+.sn{flex:0 0 24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:7px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.trap{padding:10px;border-radius:9px;background:#fefce8;border:1px dashed #eab308;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div>
+        <h1>衍生品交互实验室</h1>
+        <p>Hull 第11版 · 随学习进度持续更新</p>
+      </div>
+      <button class="nav-toggle" id="nav-toggle" onclick="document.getElementById('nav-root').classList.toggle('open')">📚 章节目录</button>
+    </div>
+    <div id="nav-root"></div>
+  </aside>
+  <main class="main" id="stage"></main>
+</div>
+
+<script>
+// Global registry for chapters (each chapters/chXX.js registers itself here)
+window.LAB_CHAPTERS = {};
+
+// Full-book curriculum grouped by major parts
+const SYLLABUS = [
+  {
+    part: "阶段一 · 基石与线性产品（第1–7章）",
+    chapters: [
+      { id: "ch01", title: "第1章 衍生品市场导论" },
+      { id: "ch02", title: "第2章 期货与清算机制" },
+      { id: "ch03", title: "第3章 期货对冲策略" },
+      { id: "ch04", title: "第4章 利率基础" },
+      { id: "ch05", title: "第5章 远期与期货定价" },
+      { id: "ch06", title: "第6章 利率期货" },
+      { id: "ch07", title: "第7章 互换合约" }
+    ]
+  },
+  {
+    part: "阶段二 · 危机与估值调节（第8–9章）",
+    chapters: [
+      { id: "ch08", title: "第8章 证券化与金融危机" },
+      { id: "ch09", title: "第9章 价值调节量 XVA" }
+    ]
+  },
+  {
+    part: "阶段三 · 期权与BSM核心（第10–19章）",
+    chapters: [
+      { id: "ch10", title: "第10章 期权市场机制" },
+      { id: "ch11", title: "第11章 期权价格性质" },
+      { id: "ch12", title: "第12章 期权交易策略" },
+      { id: "ch13", title: "第13章 二叉树定价" },
+      { id: "ch14", title: "第14章 维纳过程与伊藤引理" },
+      { id: "ch15", title: "第15章 BSM 定价模型" },
+      { id: "ch19", title: "第19章 希腊值风险指标" }
+    ]
+  },
+  {
+    part: "阶段四 · 波动率、数值与风控（第20–23章）",
+    chapters: [
+      { id: "ch20", title: "第20章 波动率微笑" },
+      { id: "ch21", title: "第21章 数值方法（蒙特卡洛）" },
+      { id: "ch22", title: "第22章 在险价值 VaR" },
+      { id: "ch23", title: "第23章 波动率估计 GARCH" }
+    ]
+  },
+  {
+    part: "阶段五–六 · 信用、奇异与利率模型（第24–37章）",
+    chapters: [
+      { id: "ch24", title: "第24–25章 信用风险与CDS" },
+      { id: "ch26", title: "第26章 奇异期权" },
+      { id: "ch29", title: "第29–33章 利率衍生品与模型" },
+      { id: "ch36", title: "第36–37章 实物期权与损失案例" }
+    ]
+  }
+];
+
+window.prepCanvas = function(id, height) {
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const h = height || (window.innerWidth <= 860 ? 260 : 330);
+  const w = Math.max(c.getBoundingClientRect().width || 340, 260);
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+};
+
+// Reusable touch + mouse horizontal scrubbing for any chart canvas
+window.bindChartScrub = function(canvasId, getRange, onValue) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  let dragging = false;
+  const updateFromClientX = (clientX) => {
+    const rect = c.getBoundingClientRect();
+    const { padL, padR, min, max, step } = getRange();
+    const x = clientX - rect.left;
+    const ratio = Math.max(0, Math.min(1, (x - padL) / Math.max(rect.width - padL - padR, 1)));
+    let val = min + ratio * (max - min);
+    if (step) val = Math.round(val / step) * step;
+    val = Math.max(min, Math.min(max, val));
+    onValue(val);
+  };
+  c.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    updateFromClientX(e.clientX);
+  });
+  c.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    updateFromClientX(e.clientX);
+  });
+  const end = () => { dragging = false; };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointercancel', end);
+};
+
+// Reusable floating pill label (works cleanly on all mobile/desktop browsers)
+window.drawPill = function(ctx, cx, cy, text, w, padL, padR, bg = '#0f172a') {
+  ctx.save();
+  ctx.font = 'bold 11.5px -apple-system, sans-serif';
+  const tw = ctx.measureText(text).width + 14;
+  const th = 22, r = 6;
+  let tx = Math.max(padL + 3, Math.min(w - padR - tw - 3, cx - tw / 2));
+  let ty = cy > 34 ? cy - 30 : cy + 12;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.moveTo(tx + r, ty);
+  ctx.lineTo(tx + tw - r, ty);
+  ctx.quadraticCurveTo(tx + tw, ty, tx + tw, ty + r);
+  ctx.lineTo(tx + tw, ty + th - r);
+  ctx.quadraticCurveTo(tx + tw, ty + th, tx + tw - r, ty + th);
+  ctx.lineTo(tx + r, ty + th);
+  ctx.quadraticCurveTo(tx, ty + th, tx, ty + th - r);
+  ctx.lineTo(tx, ty + r);
+  ctx.quadraticCurveTo(tx, ty, tx + r, ty);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'left';
+  ctx.fillText(text, tx + 7, ty + 15);
+  ctx.restore();
+};
+</script>
+
+<!-- Chapter modules (appended automatically as we study) -->
+<script src="chapters/ch01.js?v=2"></script>
+
+<script>
+let activeChapter = null;
+
+function renderNav() {
+  const root = document.getElementById('nav-root');
+  root.innerHTML = SYLLABUS.map(group => {
+    const items = group.chapters.map(ch => {
+      const mod = window.LAB_CHAPTERS[ch.id];
+      const cls = ['ch-btn', activeChapter === ch.id ? 'active' : '', mod ? '' : 'locked'].join(' ');
+      const badge = mod ? `<span class="tag">${mod.badge || '已上线'}</span>` : `<span class="tag">待学</span>`;
+      return `<button class="${cls}" ${mod ? `onclick="openChapter('${ch.id}')"` : 'disabled'}><span>${ch.title}</span>${badge}</button>`;
+    }).join('');
+    return `<div class="part"><div class="part-title">${group.part}</div>${items}</div>`;
+  }).join('');
+}
+
+function openChapter(id) {
+  const mod = window.LAB_CHAPTERS[id];
+  if (!mod) return;
+  activeChapter = id;
+  document.getElementById('nav-root').classList.remove('open');
+  renderNav();
+  const stage = document.getElementById('stage');
+  stage.innerHTML = mod.html;
+  // Bind tabs inside chapter
+  stage.querySelectorAll('.tab').forEach(btn => {
+    btn.onclick = () => {
+      stage.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
+      btn.classList.add('on');
+      document.getElementById(btn.dataset.t).classList.add('on');
+      if (mod.onResize) mod.onResize();
+    };
+  });
+  mod.init();
+}
+
+window.addEventListener('resize', () => {
+  const mod = window.LAB_CHAPTERS[activeChapter];
+  if (mod && mod.onResize) mod.onResize();
+});
+
+// Auto-open the latest unlocked chapter
+const unlocked = Object.keys(window.LAB_CHAPTERS);
+openChapter(unlocked[unlocked.length - 1] || 'ch01');
+</script>
+</body>
+</html>
