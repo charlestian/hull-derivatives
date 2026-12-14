@@ -87,6 +87,18 @@ body{
   display:flex;align-items:center;justify-content:space-between;
 }
 .drawer-hd h2{margin:0;font-size:16px;font-weight:600}
+.drawer-search{padding:10px 14px 4px}
+.drawer-search input{
+  width:100%;padding:9px 13px;border-radius:999px;border:1px solid var(--outline);
+  background:var(--surface-tonal);font-size:13px;color:var(--ink);outline:none;
+}
+.drawer-search input:focus{border-color:var(--blue);background:#fff}
+.pager{
+  max-width:1120px;margin:0 auto;padding:4px 16px 36px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.pager .pill-btn{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .pill-btn:disabled{opacity:.4;cursor:not-allowed}
 .icon-btn{
   width:32px;height:32px;border-radius:50%;border:none;background:var(--surface-tonal);
   color:var(--ink-2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
@@ -273,7 +285,7 @@ input[type=range]::-moz-range-thumb{
         </div>
       </div>
       <div class="top-actions">
-        <button class="pill-btn primary" onclick="toggleDrawer(true)">📚 章节目录 ▾</button>
+        <button class="pill-btn primary" onclick="toggleDrawer(true)">📚 37章全目录 ▾</button>
       </div>
     </div>
   </header>
@@ -281,13 +293,20 @@ input[type=range]::-moz-range-thumb{
   <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-hd">
-      <h2>全书章节导航</h2>
+      <h2>全书 37 章导航</h2>
       <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-search">
+      <input type="search" id="nav-search" placeholder="🔍 搜索章节或关键词（如 BSM、互换、CDO）" oninput="renderNav()"/>
     </div>
     <div class="drawer-body" id="nav-root"></div>
   </aside>
 
   <main class="main" id="stage"></main>
+  <nav class="pager" id="pager">
+    <button class="pill-btn" id="btn-prev" onclick="stepChapter(-1)">← 上一章</button>
+    <button class="pill-btn primary" id="btn-next" onclick="stepChapter(1)">下一章 →</button>
+  </nav>
 
 <script>
 window.LAB_CHAPTERS = {};
@@ -313,7 +332,7 @@ const SYLLABUS = [
     ]
   },
   {
-    part: "阶段三 · 期权与BSM核心（第10–19章）",
+    part: "阶段三 · 期权与 BSM 核心（第10–19章）",
     chapters: [
       { id: "ch10", title: "第10章 期权市场机制" },
       { id: "ch11", title: "第11章 期权价格性质" },
@@ -321,6 +340,9 @@ const SYLLABUS = [
       { id: "ch13", title: "第13章 二叉树定价" },
       { id: "ch14", title: "第14章 维纳过程与伊藤引理" },
       { id: "ch15", title: "第15章 BSM 定价模型" },
+      { id: "ch16", title: "第16章 雇员股票期权" },
+      { id: "ch17", title: "第17章 股指与货币期权" },
+      { id: "ch18", title: "第18章 期货期权定价" },
       { id: "ch19", title: "第19章 希腊值风险指标" }
     ]
   },
@@ -328,21 +350,37 @@ const SYLLABUS = [
     part: "阶段四 · 波动率、数值与风控（第20–23章）",
     chapters: [
       { id: "ch20", title: "第20章 波动率微笑" },
-      { id: "ch21", title: "第21章 数值方法（蒙特卡洛）" },
-      { id: "ch22", title: "第22章 在险价值 VaR" },
+      { id: "ch21", title: "第21章 数值方法" },
+      { id: "ch22", title: "第22章 在险价值 VaR/ES" },
       { id: "ch23", title: "第23章 波动率估计 GARCH" }
     ]
   },
   {
-    part: "阶段五–六 · 信用、奇异与利率模型（第24–37章）",
+    part: "阶段五 · 信用、奇异与进阶定价（第24–28章）",
     chapters: [
-      { id: "ch24", title: "第24–25章 信用风险与CDS" },
+      { id: "ch24", title: "第24章 信用风险" },
+      { id: "ch25", title: "第25章 信用衍生品 CDS/CDO" },
       { id: "ch26", title: "第26章 奇异期权" },
-      { id: "ch29", title: "第29–33章 利率衍生品与模型" },
-      { id: "ch36", title: "第36–37章 实物期权与损失案例" }
+      { id: "ch27", title: "第27章 模型与数值算法" },
+      { id: "ch28", title: "第28章 鞅与测度" }
+    ]
+  },
+  {
+    part: "阶段六 · 利率模型、能源实物与案例（第29–37章）",
+    chapters: [
+      { id: "ch29", title: "第29章 利率衍生产品" },
+      { id: "ch30", title: "第30章 凸性与 Quanto 调整" },
+      { id: "ch31", title: "第31章 均衡利率模型" },
+      { id: "ch32", title: "第32章 无套利利率模型" },
+      { id: "ch33", title: "第33章 远期利率模型 HJM/LMM" },
+      { id: "ch34", title: "第34章 互换再探讨" },
+      { id: "ch35", title: "第35章 能源商品衍生品" },
+      { id: "ch36", title: "第36章 实物期权" },
+      { id: "ch37", title: "第37章 金融损失案例" }
     ]
   }
 ];
+const ALL_CHAPTERS = SYLLABUS.flatMap(g => g.chapters);
 
 function toggleDrawer(open) {
   document.getElementById('drawer').classList.toggle('open', open);
@@ -437,17 +475,55 @@ window.drawPill = function(ctx, cx, cy, text, w, padL, padR, accent = '#1a73e8')
 };
 </script>
 
-<!-- Chapter modules (updated automatically as we study) -->
+<!-- All 37 chapter modules (Hull 11th Edition Complete) -->
 <script src="chapters/ch01.js?v=3"></script>
 <script src="chapters/ch02.js?v=3"></script>
 <script src="chapters/ch03.js?v=3"></script>
+<script src="chapters/ch04.js?v=1"></script>
+<script src="chapters/ch05.js?v=1"></script>
+<script src="chapters/ch06.js?v=1"></script>
+<script src="chapters/ch07.js?v=1"></script>
+<script src="chapters/ch08.js?v=1"></script>
+<script src="chapters/ch09.js?v=1"></script>
+<script src="chapters/ch10.js?v=1"></script>
+<script src="chapters/ch11.js?v=1"></script>
+<script src="chapters/ch12.js?v=1"></script>
+<script src="chapters/ch13.js?v=1"></script>
+<script src="chapters/ch14.js?v=1"></script>
+<script src="chapters/ch15.js?v=1"></script>
+<script src="chapters/ch16.js?v=1"></script>
+<script src="chapters/ch17.js?v=1"></script>
+<script src="chapters/ch18.js?v=1"></script>
+<script src="chapters/ch19.js?v=1"></script>
+<script src="chapters/ch20.js?v=1"></script>
+<script src="chapters/ch21.js?v=1"></script>
+<script src="chapters/ch22.js?v=1"></script>
+<script src="chapters/ch23.js?v=1"></script>
+<script src="chapters/ch24.js?v=1"></script>
+<script src="chapters/ch25.js?v=1"></script>
+<script src="chapters/ch26.js?v=1"></script>
+<script src="chapters/ch27.js?v=1"></script>
+<script src="chapters/ch28.js?v=1"></script>
+<script src="chapters/ch29.js?v=1"></script>
+<script src="chapters/ch30.js?v=1"></script>
+<script src="chapters/ch31.js?v=1"></script>
+<script src="chapters/ch32.js?v=1"></script>
+<script src="chapters/ch33.js?v=1"></script>
+<script src="chapters/ch34.js?v=1"></script>
+<script src="chapters/ch35.js?v=1"></script>
+<script src="chapters/ch36.js?v=1"></script>
+<script src="chapters/ch37.js?v=1"></script>
 
 <script>
 let activeChapter = null;
 
 function renderNav() {
+  const qEl = document.getElementById('nav-search');
+  const q = (qEl ? qEl.value : '').trim().toLowerCase();
   document.getElementById('nav-root').innerHTML = SYLLABUS.map(group => {
-    const items = group.chapters.map(ch => {
+    const filtered = group.chapters.filter(ch => !q || ch.title.toLowerCase().includes(q) || ch.id.includes(q));
+    if (!filtered.length) return '';
+    const items = filtered.map(ch => {
       const mod = window.LAB_CHAPTERS[ch.id];
       const cls = ['ch-item', activeChapter === ch.id ? 'active' : '', mod ? '' : 'locked'].join(' ');
       const badge = mod ? `<span class="ch-badge">${mod.badge || '已上线'}</span>` : `<span class="ch-badge">待学</span>`;
@@ -457,17 +533,51 @@ function renderNav() {
   }).join('');
 }
 
+function updatePager() {
+  const idx = ALL_CHAPTERS.findIndex(c => c.id === activeChapter);
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  if (idx > 0) {
+    prevBtn.disabled = false;
+    prevBtn.textContent = '← ' + ALL_CHAPTERS[idx - 1].title;
+  } else {
+    prevBtn.disabled = true;
+    prevBtn.textContent = '← 已是第一章';
+  }
+  if (idx >= 0 && idx < ALL_CHAPTERS.length - 1) {
+    nextBtn.disabled = false;
+    nextBtn.textContent = ALL_CHAPTERS[idx + 1].title + ' →';
+  } else {
+    nextBtn.disabled = true;
+    nextBtn.textContent = '已是最后一章 →';
+  }
+}
+
+function stepChapter(delta) {
+  const idx = ALL_CHAPTERS.findIndex(c => c.id === activeChapter);
+  const next = ALL_CHAPTERS[idx + delta];
+  if (next && window.LAB_CHAPTERS[next.id]) {
+    openChapter(next.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 function openChapter(id) {
   const prev = window.LAB_CHAPTERS[activeChapter];
   if (prev && prev.cleanup) prev.cleanup();
   const mod = window.LAB_CHAPTERS[id];
   if (!mod) return;
   activeChapter = id;
+  try { localStorage.setItem('hull_lab_ch', id); } catch (_) {}
+  if (location.hash !== '#' + id) {
+    try { history.replaceState(null, '', '#' + id); } catch (_) {}
+  }
   toggleDrawer(false);
   renderNav();
+  updatePager();
   const stage = document.getElementById('stage');
   stage.innerHTML = mod.html;
-  document.getElementById('top-sub').textContent = mod.shortTitle || 'Hull 第11版 · 交互式可视化';
+  document.getElementById('top-sub').textContent = mod.shortTitle || 'Hull 第11版 · 37章完整交互实验室';
   stage.querySelectorAll('.tab').forEach(btn => {
     btn.onclick = () => {
       stage.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
@@ -480,13 +590,21 @@ function openChapter(id) {
   syncRanges(stage);
 }
 
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace('#', '');
+  if (h && window.LAB_CHAPTERS[h] && h !== activeChapter) openChapter(h);
+});
+
 window.addEventListener('resize', () => {
   const mod = window.LAB_CHAPTERS[activeChapter];
   if (mod && mod.onResize) mod.onResize();
 });
 
-const unlocked = Object.keys(window.LAB_CHAPTERS);
-openChapter(unlocked[unlocked.length - 1] || 'ch01');
+const hashCh = location.hash.replace('#', '');
+let savedCh = '';
+try { savedCh = localStorage.getItem('hull_lab_ch') || ''; } catch (_) {}
+const initialCh = window.LAB_CHAPTERS[hashCh] ? hashCh : (window.LAB_CHAPTERS[savedCh] ? savedCh : 'ch04');
+openChapter(initialCh);
 </script>
 </body>
 </html>
