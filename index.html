@@ -2,103 +2,296 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Hull《期权、期货及其他衍生产品》全书交互实验室</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>衍生品交互实验室 · Hull 第11版</title>
 <style>
 :root{
-  --bg:#f4f6fa;--side:#0f172a;--side-ink:#cbd5e1;--card:#ffffff;--ink:#17202a;
-  --muted:#64748b;--border:#e2e8f0;--blue:#2563eb;--teal:#0d9488;--red:#dc2626;--amber:#d97706;
+  --bg:#f8f9fa;
+  --surface:#ffffff;
+  --surface-tonal:#f0f4f9;
+  --surface-hover:#e4ebf5;
+  --ink:#1f1f1f;
+  --ink-2:#444746;
+  --muted:#747775;
+  --outline:#dde3ea;
+  --blue:#1a73e8;
+  --blue-soft:#e8f0fe;
+  --blue-ink:#0b57d0;
+  --green:#137333;
+  --green-soft:#e6f4ea;
+  --red:#c5221f;
+  --red-soft:#fce8e6;
+  --amber:#b06000;
+  --amber-soft:#fef7e0;
+  --purple:#7627bb;
+  --shadow:0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(26,115,232,.05);
+  --radius-lg:22px;
+  --radius-md:14px;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
-.app{display:flex;min-height:100vh}
-.sidebar{width:270px;flex:0 0 270px;background:var(--side);color:var(--side-ink);padding:18px 14px;overflow-y:auto;position:sticky;top:0;height:100vh}
-.brand{padding:0 6px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.brand h1{margin:0;font-size:16px;color:#fff;line-height:1.35}
-.brand p{margin:5px 0 0;font-size:12px;color:#94a3b8}
-.nav-toggle{display:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:"Google Sans","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.55;
+}
+
+/* Gemini-style Top App Bar */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(248,249,250,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--outline);
+}
+.topbar-in{
+  max-width:1120px;margin:0 auto;padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.spark{
+  width:30px;height:30px;border-radius:10px;flex:none;
+  background:linear-gradient(135deg,#1a73e8,#8ab4f8 60%,#a142f4);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;
+  box-shadow:0 2px 8px rgba(26,115,232,.25);
+}
+.brand-txt h1{margin:0;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{display:block;font-size:11.5px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.pill-btn{
+  border:1px solid var(--outline);background:var(--surface);color:var(--ink);
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s ease;
+}
+.pill-btn:hover{background:var(--surface-tonal);border-color:#c4cdd9}
+.pill-btn.primary{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.pill-btn.primary:hover{background:#d3e3fd}
+
+/* Slide-over Syllabus Drawer (grouped by 6 major phases) */
+.backdrop{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.36);
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(340px,88vw);
+  background:var(--surface);box-shadow:-8px 0 32px rgba(0,0,0,.12);
+  transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-hd{
+  padding:16px 18px;border-bottom:1px solid var(--outline);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.drawer-hd h2{margin:0;font-size:16px;font-weight:600}
+.icon-btn{
+  width:32px;height:32px;border-radius:50%;border:none;background:var(--surface-tonal);
+  color:var(--ink-2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
+}
+.drawer-body{flex:1;overflow-y:auto;padding:12px 14px 24px}
 .part{margin-bottom:14px}
-.part-title{font-size:11.5px;font-weight:700;color:#94a3b8;letter-spacing:.03em;padding:4px 8px;text-transform:uppercase}
-.ch-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:none;background:transparent;color:var(--side-ink);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;text-align:left;transition:all .15s}
-.ch-btn:hover:not(.locked){background:rgba(255,255,255,.08);color:#fff}
-.ch-btn.active{background:var(--blue);color:#fff;font-weight:600}
-.ch-btn.locked{opacity:.42;cursor:not-allowed}
-.tag{font-size:11px;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.12);color:#e2e8f0;white-space:nowrap}
-.ch-btn.active .tag{background:rgba(255,255,255,.24);color:#fff}
-.main{flex:1;padding:22px 26px;max-width:1160px;min-width:0}
-@media(max-width:860px){
-  .app{flex-direction:column}
-  .sidebar{width:100%;height:auto;position:static;flex:none;padding:12px 14px}
-  .brand{padding:0;border-bottom:none;margin-bottom:0}
-  .nav-toggle{display:inline-block}
-  #nav-root{display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
-  #nav-root.open{display:block}
-  .main{padding:12px}
-  canvas{height:260px}
+.part-title{font-size:11.5px;font-weight:700;color:var(--muted);padding:6px 10px 4px;letter-spacing:.02em}
+.ch-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:none;background:transparent;color:var(--ink);
+  padding:9px 12px;border-radius:12px;cursor:pointer;font-size:13.5px;text-align:left;
+  transition:background .15s;
 }
-/* Shared chapter lab styles */
-.ch-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
-.ch-head h2{margin:0;font-size:21px}
-.ch-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.tab{border:1px solid var(--border);background:#fff;color:#475569;padding:8px 13px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
-.tab:hover{border-color:#94a3b8;color:var(--ink)}
-.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ch-item:hover:not(.locked){background:var(--surface-tonal)}
+.ch-item.active{background:var(--blue-soft);color:var(--blue-ink);font-weight:600}
+.ch-item.locked{opacity:.45;cursor:not-allowed}
+.ch-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-tonal);color:var(--ink-2)}
+.ch-item.active .ch-badge{background:#fff;color:var(--blue-ink)}
+
+/* Main Container */
+.main{max-width:1120px;margin:0 auto;padding:16px 16px 36px}
+.ch-banner{margin-bottom:12px}
+.ch-banner h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.ch-banner p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+/* Segmented Pill Tabs */
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:14px;
+  background:var(--surface-tonal);border-radius:999px;width:fit-content;max-width:100%;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  border:none;background:transparent;color:var(--ink-2);
+  padding:8px 15px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;
+  white-space:nowrap;transition:all .18s ease;
+}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--surface);color:var(--blue-ink);box-shadow:0 1px 4px rgba(0,0,0,.09)}
+
 .pane{display:none}.pane.on{display:block}
-.grid{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
-@media(max-width:960px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
-.card h3{margin:0 0 11px;font-size:15px}
-.row{margin-bottom:12px}
-.rh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
-.val{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
-.sb{border:1px solid var(--border);background:#f8fafc;color:#1e293b;padding:7px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600}
-.sb.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
-.chip{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:4px 9px;border-radius:99px;font-size:12px;cursor:pointer}
-.chip:hover{border-color:var(--blue);color:var(--blue)}
-canvas{width:100%;height:330px;display:block;border-radius:9px;background:#fcfdff;border:1px solid var(--border);touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-.scrub-hint{font-size:11.5px;color:#2563eb;background:#eff6ff;padding:2px 8px;border-radius:99px;font-weight:600}
-.card-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.card-hd h3{margin:0}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
-.kpi{background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:9px 11px}
-.kpi .lb{font-size:11.5px;color:var(--muted)}
-.kpi .nm{font-size:16.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
-.g{color:var(--teal)}.r{color:var(--red)}.a{color:var(--amber)}
-.tip{margin-top:11px;padding:10px 12px;border-radius:9px;font-size:13px;border-left:4px solid var(--blue);background:#eff6ff}
-.tip.g{border-color:var(--teal);background:#f0fdfa}
-.tip.a{border-color:var(--amber);background:#fffbeb}
-.tip.r{border-color:var(--red);background:#fef2f2}
-.step{display:flex;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:#f8fafc;margin-top:8px;font-size:13px}
-.sn{flex:0 0 24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:7px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-.trap{padding:10px;border-radius:9px;background:#fefce8;border:1px dashed #eab308;margin-bottom:10px}
+
+/* Chart-First Gemini Grid: Chart on LEFT (desktop) / TOP (mobile) */
+.g-grid{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:14px;
+  align-items:start;
+}
+@media(max-width:900px){
+  .g-grid{grid-template-columns:1fr}
+  .main{padding:12px 12px 28px}
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--outline);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.card-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;
+}
+.card-hd h3{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+.scrub-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:600;color:var(--blue-ink);
+  background:var(--blue-soft);padding:3px 10px;border-radius:999px;
+}
+
+/* Metric Strip above/below chart */
+.metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;
+}
+.metric{
+  background:var(--surface-tonal);border-radius:var(--radius-md);padding:9px 11px;
+}
+.metric .lb{font-size:11.5px;color:var(--muted)}
+.metric .nm{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.g{color:var(--green)!important}.r{color:var(--red)!important}.a{color:var(--amber)!important}.b{color:var(--blue-ink)!important}
+
+/* Interactive Canvas Stage */
+.canvas-wrap{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:#fbfcfe;border:1px solid #e6ebf2;
+}
+canvas{
+  width:100%;height:310px;display:block;
+  touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none;
+}
+@media(max-width:900px){canvas{height:245px}}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:12px;color:var(--ink-2);
+}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* Controls: Material 3 Sliders, Segmented Pills, Action Chips */
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--surface-tonal);padding:4px;border-radius:12px;margin-bottom:12px;
+}
+.sb{
+  border:none;background:transparent;color:var(--ink-2);
+  padding:7px 8px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:600;
+  transition:all .15s;
+}
+.sb.on{background:var(--surface);color:var(--blue-ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{
+  border:1px solid var(--outline);background:var(--surface);color:var(--ink-2);
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .15s;
+}
+.chip:hover{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.chip.play{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.chip.play:hover{background:#1557b0;color:#fff}
+
+.ctrl{margin-bottom:13px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl-hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.ctrl-hd span:first-child{color:var(--ink-2);font-weight:500}
+.val-pill{
+  font-size:12.5px;font-weight:700;color:var(--blue-ink);
+  background:var(--blue-soft);padding:2px 9px;border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Custom Gemini / Material 3 Range Slider */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;border-radius:999px;
+  background:#dde3ea;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.28);
+  transition:transform .12s ease;
+}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.28);
+}
+
+/* Guided Insight Callout */
+.insight{
+  margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);
+  font-size:13px;line-height:1.6;background:var(--blue-soft);color:var(--ink);
+}
+.insight.g{background:var(--green-soft)}
+.insight.a{background:var(--amber-soft)}
+.insight.r{background:var(--red-soft)}
+.insight b{font-weight:700}
+
+/* Arbitrage / Walkthrough Step Cards */
+.step-card{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 12px;border-radius:12px;background:var(--surface-tonal);margin-top:8px;font-size:13px;
+}
+.step-badge{
+  flex:0 0 22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;margin-top:1px;
+}
+.trap-box{
+  padding:11px 12px;border-radius:14px;background:var(--amber-soft);
+  border:1px dashed #f29900;margin-bottom:12px;
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div>
-        <h1>衍生品交互实验室</h1>
-        <p>Hull 第11版 · 随学习进度持续更新</p>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="spark">✦</div>
+        <div class="brand-txt">
+          <h1>衍生品交互实验室</h1>
+          <span id="top-sub">Hull 第11版 · 交互式可视化精讲</span>
+        </div>
       </div>
-      <button class="nav-toggle" id="nav-toggle" onclick="document.getElementById('nav-root').classList.toggle('open')">📚 章节目录</button>
+      <div class="top-actions">
+        <button class="pill-btn primary" onclick="toggleDrawer(true)">📚 章节目录 ▾</button>
+      </div>
     </div>
-    <div id="nav-root"></div>
+  </header>
+
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hd">
+      <h2>全书章节导航</h2>
+      <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-body" id="nav-root"></div>
   </aside>
+
   <main class="main" id="stage"></main>
-</div>
 
 <script>
-// Global registry for chapters (each chapters/chXX.js registers itself here)
 window.LAB_CHAPTERS = {};
 
-// Full-book curriculum grouped by major parts
 const SYLLABUS = [
   {
     part: "阶段一 · 基石与线性产品（第1–7章）",
@@ -151,11 +344,35 @@ const SYLLABUS = [
   }
 ];
 
+function toggleDrawer(open) {
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('backdrop').classList.toggle('open', open);
+}
+
+// Material 3 filled slider progress track
+window.syncRanges = function(root = document) {
+  root.querySelectorAll('input[type=range]').forEach(el => {
+    const paint = () => {
+      const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+      const pct = Math.max(0, Math.min(100, ((val - min) / Math.max(max - min, 1e-9)) * 100));
+      el.style.background = `linear-gradient(90deg, #1a73e8 ${pct}%, #dde3ea ${pct}%)`;
+    };
+    paint();
+    el.addEventListener('input', paint);
+  });
+};
+window.paintRange = function(el) {
+  if (!el) return;
+  const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+  const pct = Math.max(0, Math.min(100, ((val - min) / Math.max(max - min, 1e-9)) * 100));
+  el.style.background = `linear-gradient(90deg, #1a73e8 ${pct}%, #dde3ea ${pct}%)`;
+};
+
 window.prepCanvas = function(id, height) {
   const c = document.getElementById(id);
   const dpr = window.devicePixelRatio || 1;
-  const h = height || (window.innerWidth <= 860 ? 260 : 330);
-  const w = Math.max(c.getBoundingClientRect().width || 340, 260);
+  const h = height || (window.innerWidth <= 900 ? 245 : 310);
+  const w = Math.max(c.getBoundingClientRect().width || 330, 260);
   c.width = Math.round(w * dpr);
   c.height = Math.round(h * dpr);
   const ctx = c.getContext('2d');
@@ -164,44 +381,37 @@ window.prepCanvas = function(id, height) {
   return { ctx, w, h };
 };
 
-// Reusable touch + mouse horizontal scrubbing for any chart canvas
 window.bindChartScrub = function(canvasId, getRange, onValue) {
   const c = document.getElementById(canvasId);
   if (!c) return;
   let dragging = false;
-  const updateFromClientX = (clientX) => {
+  const update = (clientX) => {
     const rect = c.getBoundingClientRect();
     const { padL, padR, min, max, step } = getRange();
-    const x = clientX - rect.left;
-    const ratio = Math.max(0, Math.min(1, (x - padL) / Math.max(rect.width - padL - padR, 1)));
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padL) / Math.max(rect.width - padL - padR, 1)));
     let val = min + ratio * (max - min);
     if (step) val = Math.round(val / step) * step;
-    val = Math.max(min, Math.min(max, val));
-    onValue(val);
+    onValue(Math.max(min, Math.min(max, val)));
   };
-  c.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    try { c.setPointerCapture(e.pointerId); } catch (_) {}
-    updateFromClientX(e.clientX);
-  });
-  c.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    updateFromClientX(e.clientX);
-  });
+  c.addEventListener('pointerdown', e => { dragging = true; try { c.setPointerCapture(e.pointerId); } catch (_) {} update(e.clientX); });
+  c.addEventListener('pointermove', e => { if (dragging) update(e.clientX); });
   const end = () => { dragging = false; };
   c.addEventListener('pointerup', end);
   c.addEventListener('pointercancel', end);
 };
 
-// Reusable floating pill label (works cleanly on all mobile/desktop browsers)
-window.drawPill = function(ctx, cx, cy, text, w, padL, padR, bg = '#0f172a') {
+// Gemini-style sleek floating frosted tooltip pill
+window.drawPill = function(ctx, cx, cy, text, w, padL, padR, accent = '#1a73e8') {
   ctx.save();
-  ctx.font = 'bold 11.5px -apple-system, sans-serif';
-  const tw = ctx.measureText(text).width + 14;
-  const th = 22, r = 6;
-  let tx = Math.max(padL + 3, Math.min(w - padR - tw - 3, cx - tw / 2));
-  let ty = cy > 34 ? cy - 30 : cy + 12;
-  ctx.fillStyle = bg;
+  ctx.font = '600 11.5px -apple-system, "PingFang SC", sans-serif';
+  const tw = ctx.measureText(text).width + 20;
+  const th = 26, r = 13;
+  let tx = Math.max(padL + 4, Math.min(w - padR - tw - 4, cx - tw / 2));
+  let ty = cy > 42 ? cy - 36 : cy + 14;
+  ctx.shadowColor = 'rgba(15,23,42,.14)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = 'rgba(255,255,255,.96)';
   ctx.beginPath();
   ctx.moveTo(tx + r, ty);
   ctx.lineTo(tx + tw - r, ty);
@@ -214,27 +424,32 @@ window.drawPill = function(ctx, cx, cy, text, w, padL, padR, bg = '#0f172a') {
   ctx.quadraticCurveTo(tx, ty, tx + r, ty);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.arc(tx + 9, ty + th / 2, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1f1f1f';
   ctx.textAlign = 'left';
-  ctx.fillText(text, tx + 7, ty + 15);
+  ctx.fillText(text, tx + 16, ty + 17);
   ctx.restore();
 };
 </script>
 
-<!-- Chapter modules (appended automatically as we study) -->
-<script src="chapters/ch01.js?v=2"></script>
-<script src="chapters/ch02.js?v=1"></script>
+<!-- Chapter modules (updated automatically as we study) -->
+<script src="chapters/ch01.js?v=3"></script>
+<script src="chapters/ch02.js?v=2"></script>
 
 <script>
 let activeChapter = null;
 
 function renderNav() {
-  const root = document.getElementById('nav-root');
-  root.innerHTML = SYLLABUS.map(group => {
+  document.getElementById('nav-root').innerHTML = SYLLABUS.map(group => {
     const items = group.chapters.map(ch => {
       const mod = window.LAB_CHAPTERS[ch.id];
-      const cls = ['ch-btn', activeChapter === ch.id ? 'active' : '', mod ? '' : 'locked'].join(' ');
-      const badge = mod ? `<span class="tag">${mod.badge || '已上线'}</span>` : `<span class="tag">待学</span>`;
+      const cls = ['ch-item', activeChapter === ch.id ? 'active' : '', mod ? '' : 'locked'].join(' ');
+      const badge = mod ? `<span class="ch-badge">${mod.badge || '已上线'}</span>` : `<span class="ch-badge">待学</span>`;
       return `<button class="${cls}" ${mod ? `onclick="openChapter('${ch.id}')"` : 'disabled'}><span>${ch.title}</span>${badge}</button>`;
     }).join('');
     return `<div class="part"><div class="part-title">${group.part}</div>${items}</div>`;
@@ -242,14 +457,16 @@ function renderNav() {
 }
 
 function openChapter(id) {
+  const prev = window.LAB_CHAPTERS[activeChapter];
+  if (prev && prev.cleanup) prev.cleanup();
   const mod = window.LAB_CHAPTERS[id];
   if (!mod) return;
   activeChapter = id;
-  document.getElementById('nav-root').classList.remove('open');
+  toggleDrawer(false);
   renderNav();
   const stage = document.getElementById('stage');
   stage.innerHTML = mod.html;
-  // Bind tabs inside chapter
+  document.getElementById('top-sub').textContent = mod.shortTitle || 'Hull 第11版 · 交互式可视化';
   stage.querySelectorAll('.tab').forEach(btn => {
     btn.onclick = () => {
       stage.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
@@ -259,6 +476,7 @@ function openChapter(id) {
     };
   });
   mod.init();
+  syncRanges(stage);
 }
 
 window.addEventListener('resize', () => {
@@ -266,7 +484,6 @@ window.addEventListener('resize', () => {
   if (mod && mod.onResize) mod.onResize();
 });
 
-// Auto-open the latest unlocked chapter
 const unlocked = Object.keys(window.LAB_CHAPTERS);
 openChapter(unlocked[unlocked.length - 1] || 'ch01');
 </script>
