@@ -8,14 +8,14 @@ window.LAB_CHAPTERS.ch03 = {
     <p>从最小方差回归、基差风险，到股指期货 β 旋钮锁定 Alpha，再到亲历德国金属公司 13 亿美元现金流断层</p>
   </div>
   <div class="tabs">
-    <button class="tab on" data-t="c3-p3">③ 股指 β 调节与 Alpha（3.5）</button>
+    <button class="tab on" data-t="c3-p2">① 基差风险实验室（3.3）</button>
+    <button class="tab" data-t="c3-p1">② 最小方差对冲（3.4）</button>
+    <button class="tab" data-t="c3-p3">③ 股指 β 调节与 Alpha（3.5）</button>
     <button class="tab" data-t="c3-p4">④ 滚动对冲与 MG 爆仓（3.6）</button>
-    <button class="tab" data-t="c3-p1">① 最小方差对冲（3.4）</button>
-    <button class="tab" data-t="c3-p2">② 基差风险实验室（3.3）</button>
   </div>
 
   <!-- TAB 3: STOCK INDEX BETA HEDGING & ALPHA -->
-  <section id="c3-p3" class="pane on">
+  <section id="c3-p3" class="pane">
     <div class="g-grid">
       <div class="card">
         <div class="card-hd">
@@ -131,7 +131,7 @@ window.LAB_CHAPTERS.ch03 = {
   </section>
 
   <!-- TAB 2: BASIS RISK -->
-  <section id="c3-p2" class="pane">
+  <section id="c3-p2" class="pane on">
     <div class="g-grid">
       <div class="card">
         <div class="card-hd">
