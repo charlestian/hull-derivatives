@@ -749,6 +749,54 @@ function renderMath(el) {
   } catch (_) {}
 }
 
+function fallbackMarkdown(md) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  const lines = md.split(/\r?\n/);
+  let out = [], inUl = false, inOl = false, i = 0;
+  const closeList = () => { if (inUl) { out.push('</ul>'); inUl = false; } if (inOl) { out.push('</ol>'); inOl = false; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { closeList(); i++; continue; }
+    if (/^---+$/.test(l.trim())) { closeList(); out.push('<hr/>'); i++; continue; }
+    const hm = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (hm) { closeList(); const n = hm[1].length; out.push(`<h${n}>${inline(hm[2])}</h${n}>`); i++; continue; }
+    if (l.startsWith('>')) {
+      closeList();
+      const bq = [];
+      while (i < lines.length && lines[i].startsWith('>')) { bq.push(inline(lines[i].replace(/^>\s?/, ''))); i++; }
+      out.push(`<blockquote><p>${bq.join('<br/>')}</p></blockquote>`);
+      continue;
+    }
+    if (l.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+      closeList();
+      const splitRow = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const ths = splitRow(l).map(c => `<th>${inline(c)}</th>`).join('');
+      i += 2;
+      const trs = [];
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+        trs.push('<tr>' + splitRow(lines[i]).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>');
+        i++;
+      }
+      out.push(`<table><thead><tr>${ths}</tr></thead><tbody>${trs.join('')}</tbody></table>`);
+      continue;
+    }
+    const ulm = /^\s*[-*]\s+(.*)$/.exec(l);
+    if (ulm) { if (inOl) closeList(); if (!inUl) { out.push('<ul>'); inUl = true; } out.push(`<li>${inline(ulm[1])}</li>`); i++; continue; }
+    const olm = /^\s*\d+\.\s+(.*)$/.exec(l);
+    if (olm) { if (inUl) closeList(); if (!inOl) { out.push('<ol>'); inOl = true; } out.push(`<li>${inline(olm[1])}</li>`); i++; continue; }
+    closeList();
+    out.push(`<p>${inline(l)}</p>`);
+    i++;
+  }
+  closeList();
+  return out.join('\n');
+}
+
 function renderMarkdownSafe(md) {
   const mathStore = [];
   // Preserve code blocks first, then display math and inline math so marked doesn't mangle _ or *
@@ -769,7 +817,7 @@ function renderMarkdownSafe(md) {
   });
   // Restore code blocks before marked parses
   mathStore.forEach(item => { if (item.isCode) safe = safe.replace(item.k, item.v); });
-  let html = window.marked ? window.marked.parse(safe, { gfm: true, breaks: false }) : `<pre style="white-space:pre-wrap">${safe.replace(/</g,'&lt;')}</pre>`;
+  let html = window.marked ? window.marked.parse(safe, { gfm: true, breaks: false }) : fallbackMarkdown(safe);
   mathStore.forEach(item => {
     if (!item.isCode) html = html.split(item.k).join(item.v);
   });
@@ -786,6 +834,9 @@ function enhanceDocTables(container) {
   });
 }
 </script>
+
+<!-- Bundled notes (works offline on file:// & instant on https://) -->
+<script src="content/notes_bundle.js?v=1"></script>
 
 <!-- All 37 Interactive Chapter Modules -->
 <script src="chapters/ch01.js?v=3"></script>
@@ -839,6 +890,42 @@ async function fetchTextCached(url) {
   const txt = await res.text();
   fetchCache.set(url, txt);
   return txt;
+}
+
+async function loadNoteText(key) {
+  if (window.NOTES_BUNDLE && typeof window.NOTES_BUNDLE[key] === 'string') {
+    return window.NOTES_BUNDLE[key];
+  }
+  const url = key === 'study_plan' ? 'content/study_plan.md' : `content/notes/${key}.md`;
+  return fetchTextCached(url);
+}
+
+function loadBookScript(key) {
+  return new Promise((resolve, reject) => {
+    if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === 'string') {
+      resolve(window.BOOK_PAGES[key]);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = `book/js/${key}.js?v=1`;
+    s.onload = () => {
+      if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === 'string') {
+        resolve(window.BOOK_PAGES[key]);
+      } else {
+        reject(new Error('章节脚本内容为空'));
+      }
+    };
+    s.onerror = () => reject(new Error('章节脚本加载失败'));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadBookHtml(key) {
+  try {
+    return await loadBookScript(key);
+  } catch (_) {
+    return fetchTextCached(`book/${key}.html`);
+  }
 }
 
 function updateModeUI() {
@@ -983,7 +1070,7 @@ async function navigate(mode, chId, skipHash) {
     document.getElementById('top-sub').textContent = `精讲笔记 · ${chMeta.title}`;
     stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在加载 ${chMeta.title} 精讲笔记…</div></div></div>`;
     try {
-      const md = await fetchTextCached(`content/notes/${activeChapter}.md`);
+      const md = await loadNoteText(activeChapter);
       if (myToken !== renderToken) return;
       renderNoteContent(stage, chMeta, md);
     } catch (e) {
@@ -999,7 +1086,7 @@ async function navigate(mode, chId, skipHash) {
     document.getElementById('top-sub').textContent = `原书精读 · ${title}`;
     stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在加载 ${title} 原书正文…</div></div></div>`;
     try {
-      const rawHtml = await fetchTextCached(`book/${activeChapter}.html`);
+      const rawHtml = await loadBookHtml(activeChapter);
       if (myToken !== renderToken) return;
       renderBookContent(stage, title, isPre, rawHtml);
     } catch (e) {
@@ -1127,7 +1214,7 @@ async function toggleRawPlan() {
   box.style.display = 'block';
   box.innerHTML = '<div class="loading-box">加载中…</div>';
   try {
-    const md = await fetchTextCached('content/study_plan.md');
+    const md = await loadNoteText('study_plan');
     const clean = md
       .replace(/notes\/(ch\d{2})_[^)]+\.md/g, '#note/$1')
       .replace(/https:\/\/charlestian\.github\.io\/hull-derivatives-lab\/#(ch\d{2})/g, '#lab/$1');
