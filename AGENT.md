@@ -12,7 +12,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 
 路由是 hash 形式：`#book/ch01`、`#plan`、`#note/ch01`、`#lab/ch01`（章节 id 为 `ch01`–`ch37`，原书模块另有 `preface`）。
 
-1. **原书精读（book）** — 前言 + 37 章。打开 `index.html` 且地址没有 hash 时，默认就是这一模块。每章是一张卡片（章名、概要、数理强度、本章实验清单），点「阅读本章原文」进入 `original.html#book/<id>` 读正文。见下面「原书正文的边界」。手机底部栏这一项的文案是「主页」（仍打开本章卡片，不是阅读器）；桌面顶部模块名仍是「原书精读」，面包屑也用这个名字。
+1. **原书精读（book）** — 前言 + 37 章。打开 `index.html` 且地址没有 hash 时，默认就是这一模块。每章是一张卡片（章名、概要、数理强度、本章实验清单），点「阅读本章原文」进入 `original.html#book/<id>` 读正文。见下面「原书正文的边界」。手机底部栏和桌面顶部这一项的文案都是「主页」（仍打开本章卡片，不是阅读器），面包屑也用这个名字。
 2. **学习路线（plan）** — 6 大阶段、37 章总览。每章「原文」和页尾「第 11 版前言」是进 `original.html` 对应章的链接；「笔记」「实验」仍在本页切换。原始学习计划文档来自 `content/notes_bundle.js` 的 `study_plan`（源文件 `content/study_plan.md`）。
 3. **精讲笔记（note）** — 37 篇，运行时读 `content/notes_bundle.js`（`window.NOTES_BUNDLE`，键为 `ch01`–`ch37` 加 `study_plan`）。笔记源文件在 `content/notes/`，改了源文件必须重新生成 `notes_bundle.js`，页面只认 bundle。笔记页「读本章原书」进 `original.html` 对应章。笔记页有章内速跳目录和阅读进度条。
 4. **交互实验（lab）** — 81 个实验，按章懒加载 `chapters/chXX.js`（每章往 `window.LAB_CHAPTERS.chXX` 挂 `badge` / `shortTitle` / `html` / 初始化与 `onResize`）。图表是手写 Canvas，共享函数在 `index.html` 里：`prepCanvas`、`bindChartScrub`（拖图调参）、`drawPill`、`syncRanges` / `paintRange`。
@@ -47,7 +47,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 
 ## 交互与主题约定（2026-12-20 重做版）
 
-- **桌面**：左侧章节侧栏（6 阶段分组、可筛章节）+ 顶部模块切换；**手机**（≤979px）：底部模块栏（第一项文案是「主页」）、抽屉选章、左右滑切章。
+- **桌面**：左侧章节侧栏（6 阶段分组、可筛章节）+ 顶部模块切换（第一项文案是「主页」）；**手机**（≤979px）：底部模块栏（第一项文案是「主页」）、抽屉选章、左右滑切章。
 - **跨模块锁章**：切换模块不丢当前章节（前言切到其他模块时落到第 1 章）；学习路线不绑章节。
 - **全局搜索**：顶栏按钮 / `⌘K` / `/` 打开，搜章节、笔记全文、实验名，命中笔记时跳转后高亮定位；`←` / `→` 切章，`Esc` 关闭浮层。
 - **夜间主题**：顶栏月亮/太阳一键切换，`html[data-theme="dark"]`，深蓝底 + 金色高亮；首次打开跟系统 `prefers-color-scheme`（`<head>` 里那行内联脚本，防闪白，不要挪走）。用户切过之后写入 `localStorage` 的 `hull-theme`，并放进地址 `?theme=`，这样 `index.html` ↔ `original.html`（含 `file://` 和另一份副本跳到 Pages）主题一致。切章的 `replaceState` 必须保留 search，不要把 `?theme=` 冲掉。切换不丢章节、滚动位置和实验参数。

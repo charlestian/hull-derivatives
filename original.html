@@ -367,7 +367,7 @@ function renderNav() {
 function syncChrome() {
   var title = titleOf(chapter);
   $("crumb-t").textContent = title;
-  $("crumb-s").textContent = chapter === "preface" ? "Hull《期权、期货及其他衍生产品》" : "原书精读";
+  $("crumb-s").textContent = chapter === "preface" ? "Hull《期权、期货及其他衍生产品》" : "主页";
   $("pick-no").textContent = num(chapter);
   $("pick-nm").textContent = chapter === "preface" ? "前言（第 11 版序）" : shortName(MAP[chapter]);
   document.title = title + " · 原书";
