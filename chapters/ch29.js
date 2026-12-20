@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch29 = {
   html: `
   <div class="ch-banner">
     <h2>第29章 · 利率衍生产品（标准市场模型）</h2>
-    <p>给企业浮息贷款装上利率上限 Cap 与零成本领子 Collar 护盾，再用 Black 模型秒算书例 29-4 的 1 亿美元互换期权</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c29-p1">① 利率上限 Cap 与领子 Collar 护盾</button>

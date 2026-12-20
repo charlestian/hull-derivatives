@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch19 = {
   html: `
   <div class="ch-banner">
     <h2>第19章 · 希腊值风险指标（Greeks）</h2>
-    <p>把 Delta 速度、Gamma 加速度、Theta 悬崖、Vega 波动率敏感度装进一台仪表盘，再亲历 20 周“买高卖低”的动态 Delta 对冲实战</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c19-p1">① 五大希腊值全景观测仪（19.4–19.9）</button>

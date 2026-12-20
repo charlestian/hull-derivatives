@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch21 = {
   html: `
   <div class="ch-banner">
     <h2>第21章 · 基本数值方法</h2>
-    <p>亲眼见证蒙特卡洛 O(1/√M) 收敛与对偶变量法方差缩减威力，直观对比二叉树、三叉树与有限差分 PDE 网格</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c21-p1">① 蒙特卡洛收敛实验室（21.6–21.7）</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch14 = {
   html: `
   <div class="ch-banner">
     <h2>第14章 · 维纳过程与伊藤引理</h2>
-    <p>直观感受股价几何布朗运动（GBM）的 √t 扩散锥，并亲眼看见伊藤引理 −½σ²“波动率拖曳”如何吃掉复利</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c14-p1">① 股价随机游走 (GBM) 路径模拟器</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch18 = {
   html: `
   <div class="ch-banner">
     <h2>第18章 · 期货期权与 Black(1976) 模型</h2>
-    <p>把期货看成“连续收益率 q = r 的资产”：亲眼看到深度实值欧式期货期权为何低于立即行权价，再对比正/反向市场中期货与现货期权价差</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c18-p1">① Black(1976) 定价实验室（18.7）</button>

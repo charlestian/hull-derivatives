@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch17 = {
   html: `
   <div class="ch-banner">
     <h2>第17章 · 股指与货币期权</h2>
-    <p>用“连续收益率 q”统一股指与外汇定价：亲手给高 β 股票组合装上跌幅安全垫，再感受本外币利差如何撬动外汇期权</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c17-p1">① 股指组合保险模拟器（17.1）</button>

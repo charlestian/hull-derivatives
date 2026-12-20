@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch27 = {
   html: `
   <div class="ch-banner">
     <h2>第27章 · 模型与数值算法</h2>
-    <p>拉动相关性 ρ 与波动率的波动率 ξ 亲手捏出股票左偏斜坡，再把平滑布朗运动和突发跳空崩盘放在一张图上硬碰硬</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c27-p1">① Heston 随机波动率微笑生成器</button>

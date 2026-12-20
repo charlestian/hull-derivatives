@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch16 = {
   html: `
   <div class="ch-banner">
     <h2>第16章 · 雇员股票期权（ESO）</h2>
-    <p>为什么员工总爱提前行权？用 Hull-White 二叉树直击“早变现”带来的价值折价，并量化新发期权对股价的稀释冲击</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c16-p1">① 提前行权倍数模型对比（16.4）</button>

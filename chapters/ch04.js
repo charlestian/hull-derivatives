@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch04 = {
   html: `
   <div class="ch-banner">
     <h2>第4章 · 利率基础</h2>
-    <p>直观看见复利频率逼近自然常数 e^{RT} 的极限，并动手测试利率剧烈冲击下债券的久期直线误差与凸性红利</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c04-p1">① 连续复利 vs 离散复利（4.4）</button>

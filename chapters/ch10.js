@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch10 = {
   html: `
   <div class="ch-banner">
     <h2>第10章 · 期权市场机制</h2>
-    <p>拆解期权总价值中的“内在价值 + 时间价值”，并直击裸卖期权保证金如何在暴涨/暴跌中突然翻倍</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c10-p1">① 内在价值 vs 时间价值拆解器</button>

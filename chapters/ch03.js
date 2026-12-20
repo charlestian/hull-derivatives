@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch03 = {
   html: `
   <div class="ch-banner">
     <h2>第3章 · 期货对冲策略</h2>
-    <p>从最小方差回归、基差风险，到股指期货 β 旋钮锁定 Alpha，再到亲历德国金属公司 13 亿美元现金流断层</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c3-p2">① 基差风险实验室（3.3）</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch05 = {
   html: `
   <div class="ch-banner">
     <h2>第5章 · 远期与期货定价</h2>
-    <p>亲手触发无套利“印钞机”验证持有成本公式 F₀ = S₀e^{(r-q)T}，并拨动储存成本与便利收益率看透商品正向/反向市场</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c05-p1">① 持有成本与无套利探测仪（5.4–5.6）</button>

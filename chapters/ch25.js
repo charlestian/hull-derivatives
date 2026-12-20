@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch25 = {
   html: `
   <div class="ch-banner">
     <h2>第25章 · 信用衍生产品（CDS 与合成 CDO）</h2>
-    <p>精确复现 Hull 5 年期 CDS 估值与“安然到期 vs 违约暴赔”现金流；用高斯 Copula 亲眼见证相关性 ρ 飙升如何救活股权级却捅穿 AAA 优先级！</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c25-p1">① CDS 现金流与定价实验室（25.1–25.2）</button>

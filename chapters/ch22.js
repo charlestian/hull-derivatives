@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch22 = {
   html: `
   <div class="ch-banner">
     <h2>第22章 · 在险价值（VaR）与预期亏空（ES）</h2>
-    <p>一刀切开收益分布左尾，直击 VaR 的肥尾盲区与 ES 尾部均值优势；拖动相关系数 ρ 亲测分散化如何大幅压低组合风险</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c22-p1">① VaR vs 预期亏空 ES 尾部切刀（22.1）</button>

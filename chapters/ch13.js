@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch13 = {
   html: `
   <div class="ch-banner">
     <h2>第13章 · 二叉树定价</h2>
-    <p>亲手倒推单步/两步二叉树（高亮美式看跌提前行权节点），并亲眼看多步 CRR 锯齿收敛到 BSM</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c13-p1">① 可交互单步/两步二叉树定价图</button>

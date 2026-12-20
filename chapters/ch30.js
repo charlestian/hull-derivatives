@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch30 = {
   html: `
   <div class="ch-banner">
     <h2>第30章 · 凸性、时间与 Quanto 调整</h2>
-    <p>亲眼看见债券曲线的弯曲度如何把期望收益率推高，再滑动相关性 ρ 揭秘“用日元买标普500”隐藏的汇率相关性成本</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c30-p1">① 利率凸性偏差透视仪</button>

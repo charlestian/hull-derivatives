@@ -74,7 +74,9 @@ hull-derivatives/
 ├── original.html               # 原书阅读器：只保留正文，风格与 index 一致，返回主页，左右滑切章
 ├── AGENT.md                    # 维护约定：同步规则、交互与主题约定、改代码不要破坏的事项
 ├── assets/
-│   └── logo.svg                # 交易所风格衍生品矢量徽标
+│   ├── logo.svg                # 交易所风格衍生品矢量徽标
+│   ├── liquid-glass.js         # Liquid Glass UI 引擎与组件打成的经典脚本
+│   └── liquid-glass.css        # Liquid Glass UI 组件的工具类样式
 ├── chapters/
 │   ├── ch01.js                 # 第1章（5个交互实验）
 │   ├── ch02.js                 # 第2章（4个交互实验）

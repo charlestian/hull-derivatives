@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch15 = {
   html: `
   <div class="ch-banner">
     <h2>第15章 · BSM 定价模型</h2>
-    <p>把复杂偏微分方程变成手边直觉：实时观察 BSM 现价曲线与时间价值，并用市场价毫秒级反推隐含波动率（IV）</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c15-p1">① BSM 实时定价器（15.8）</button>

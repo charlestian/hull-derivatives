@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch02 = {
   html: `
   <div class="ch-banner">
     <h2>第2章 · 期货与清算机制（全章 4 大实验）</h2>
-    <p>覆盖：每日盯市追保、到期收敛套利、双边蜘蛛网 vs CCP 星型清算、以及远期 vs 期货现金流对比</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c2-p1">① 每日盯市与追保</button>

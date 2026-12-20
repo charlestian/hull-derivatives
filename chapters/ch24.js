@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch24 = {
   html: `
   <div class="ch-banner">
     <h2>第24章 · 信用风险与莫顿（Merton）结构模型</h2>
-    <p>从债券信用利差一键反推风险中性违约强度与 10 年生存曲线；用 BSM 看涨期权透视公司资本结构、违约距离 DD 与破产概率</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c24-p1">① 信用利差 ↔ 违约强度转换器（24.2–24.4）</button>
