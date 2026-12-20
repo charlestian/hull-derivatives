@@ -120,7 +120,7 @@ header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;al
 .pg .tx{min-width:0;flex:1}
 
 /* ============ Bottom module bar (phone) ============ */
-#tabbar{display:none}
+#tabbar,#to-top{display:none}
 
 /* ============ Global search ============ */
 #search-layer{position:fixed;inset:0;z-index:90;background:rgba(7,18,36,.5);display:none;
@@ -524,11 +524,21 @@ input[type=range]::-moz-range-thumb{
   #tabbar button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   #tabbar button span{font-size:11.5px;font-weight:700;line-height:1.15}
   #tabbar button[aria-current="page"]{background:var(--navy);color:#fff}
+  #to-top{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;width:46px;height:46px;border-radius:999px;border:1px solid var(--outline);
+    background:var(--surface);color:var(--ink);box-shadow:var(--shadow);padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;
+    transition:opacity .2s ease,transform .22s cubic-bezier(.2,.85,.25,1)}
+  #to-top.show{opacity:1;transform:none;pointer-events:auto}
+  #to-top svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #side.open ~ #to-top{opacity:0;pointer-events:none;transform:translateY(16px) scale(.8)}
   #search-layer{padding:4vh 10px 10px}
   .tabs{top:calc(var(--head-h) + 6px);flex-wrap:wrap;width:100%;overflow:visible}
   .tab{flex:1 1 auto;text-align:center;padding:9px 8px;font-size:12.5px}
   .pg .tt{white-space:normal;line-height:1.35}
 }
+@media (max-width:979px) and (prefers-reduced-motion:reduce){#to-top{transition:none}}
 @media (max-width:560px){
   .metrics{grid-template-columns:repeat(3,1fr);gap:6px}
   .metric .nm{font-size:14px}
@@ -658,6 +668,9 @@ html[data-theme="dark"] #c06-kctd,html[data-theme="dark"] #c19-m1{color:var(--in
 </div>
 
 <nav id="tabbar" aria-label="学习模块"></nav>
+<button type="button" id="to-top" aria-label="回到顶部" aria-hidden="true" tabindex="-1">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>
+</button>
 
 <div id="search-layer" role="dialog" aria-modal="true" aria-label="全局搜索">
   <div class="search-panel">
@@ -1577,19 +1590,37 @@ window.addEventListener("resize", function () {
 });
 var barShift = 0, barAt = 0;
 function moveTabbar(y) {
-  var bar = $("tabbar");
+  var bar = $("tabbar"), top = $("to-top");
   if (window.innerWidth > 979) {
     barShift = 0;
     barAt = y;
     bar.style.removeProperty("--bar-shift");
+    top.classList.remove("show");
+    top.setAttribute("aria-hidden", "true");
+    top.setAttribute("tabindex", "-1");
     return;
   }
   var dy = y - barAt;
   barAt = y;
+  var travel = bar.offsetHeight + 18;
   if (y <= 4) barShift = 0;
-  else barShift = Math.max(0, Math.min(bar.offsetHeight + 18, barShift + dy));
+  else barShift = Math.max(0, Math.min(travel, barShift + dy));
   bar.style.setProperty("--bar-shift", (barShift < 0.5 ? 0 : barShift) + "px");
+  var gone = barShift >= travel - 8 && !$("side").classList.contains("open");
+  top.classList.toggle("show", gone);
+  top.setAttribute("aria-hidden", gone ? "false" : "true");
+  if (gone) top.removeAttribute("tabindex");
+  else top.setAttribute("tabindex", "-1");
 }
+$("to-top").addEventListener("click", function () {
+  var sc = $("scroll");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    barAt = sc.scrollTop;
+    sc.scrollTop = 0;
+    if (sc.scrollTop <= 4) moveTabbar(0);
+  } else sc.scrollTo({ top: 0, behavior: "smooth" });
+});
 $("scroll").addEventListener("scroll", function () {
   var el = this, max = el.scrollHeight - el.clientHeight;
   $("progress").firstElementChild.style.width =
