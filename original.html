@@ -171,6 +171,9 @@ html[data-theme="dark"] .doc-card img{background:#eef2f8}
 
 @media (max-width:979px){
   :root{--head-h:56px}
+  html,body{height:auto}
+  body{display:block;height:auto;min-height:100svh;overflow:visible}
+  #scroll{height:auto;min-height:100svh;overflow:visible}
   #side{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:84dvh;border-radius:24px 24px 0 0;
     z-index:80;padding-bottom:env(safe-area-inset-bottom,0px)}
   #side.open{display:flex;animation:sheetup .26s cubic-bezier(.2,.85,.25,1)}
@@ -426,7 +429,7 @@ function navigate(id, skipHash) {
     try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (_) {}
   }
   renderNav(); syncChrome();
-  $("scroll").scrollTop = 0;
+  pageScroller().scrollTop = 0;
   $("to-top").classList.remove("show");
   $("progress").firstElementChild.style.width = "0";
   $("stage").innerHTML = '<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在打开' + esc(titleOf(id)) + "…</div></div></div>";
@@ -465,7 +468,7 @@ function syncThemeBtn() {
 }
 syncThemeBtn();
 $("btn-theme").addEventListener("click", function () {
-  var top = $("scroll").scrollTop;
+  var sc = pageScroller(), top = sc.scrollTop;
   var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   try { localStorage.setItem("hull-theme", next); } catch (_) {}
@@ -476,7 +479,7 @@ $("btn-theme").addEventListener("click", function () {
   } catch (_) {}
   syncThemeBtn();
   $("btn-home").setAttribute("href", withTheme("index.html#book/" + chapter));
-  $("scroll").scrollTop = top;
+  sc.scrollTop = top;
 });
 window.addEventListener("pageshow", function () {
   var q = /[?&]theme=(dark|light)(?:&|$)/.exec(location.search);
@@ -499,15 +502,25 @@ window.addEventListener("hashchange", function () {
   var id = parseRoute(location.hash);
   if (id && id !== chapter) navigate(id, true);
 });
-$("scroll").addEventListener("scroll", function () {
-  var el = this, max = el.scrollHeight - el.clientHeight;
+function pageScroller() {
+  return window.innerWidth <= 979 ? (document.scrollingElement || document.documentElement) : $("scroll");
+}
+function isPageScroll(target) {
+  var root = pageScroller();
+  return target === root || target === document || target === document.documentElement || target === document.body;
+}
+document.addEventListener("scroll", function (e) {
+  if (!isPageScroll(e.target)) return;
+  var el = pageScroller();
+  var max = el.scrollHeight - el.clientHeight;
   $("progress").firstElementChild.style.width = (max > 200 ? Math.min(100, el.scrollTop / max * 100) : 0) + "%";
   $("to-top").classList.toggle("show", el.scrollTop > 480);
-}, { passive: true });
+}, { capture: true, passive: true });
 $("to-top").addEventListener("click", function () {
+  var sc = pageScroller();
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) $("scroll").scrollTop = 0;
-  else $("scroll").scrollTo({ top: 0, behavior: "smooth" });
+  if (reduce) sc.scrollTop = 0;
+  else sc.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 var t0 = null;
@@ -525,7 +538,18 @@ window.__onKatexReady = function () { var art = $("doc-article"); if (art) rende
 
 document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
 document.addEventListener("gesturechange", function (e) { e.preventDefault(); });
-document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener("touchstart", function (e) {
+  if (e.touches.length < 2) return;
+  function block(ev) { if (ev.touches.length > 1) ev.preventDefault(); }
+  function done() {
+    document.removeEventListener("touchmove", block);
+    document.removeEventListener("touchend", done);
+    document.removeEventListener("touchcancel", done);
+  }
+  document.addEventListener("touchmove", block, { passive: false });
+  document.addEventListener("touchend", done);
+  document.addEventListener("touchcancel", done);
+}, { passive: true });
 document.addEventListener("wheel", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
 document.addEventListener("keydown", function (e) {
   if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].indexOf(e.key) > -1) e.preventDefault();
