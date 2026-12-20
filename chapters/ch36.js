@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch36 = {
   html: `
   <div class="ch-banner">
     <h2>第36章 · 实物期权（把管理灵活性算成真金白银）</h2>
-    <p>打破传统 NPV 的僵化盲区：亲眼见证“波动率越大、放弃期权反而越值钱”，并掌握最优等待投资的临界触发价</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c36-p1">① 放弃期权拯救“负 NPV 项目”（36.5）</button>

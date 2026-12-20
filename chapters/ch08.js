@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch08 = {
   html: `
   <div class="ch-banner">
     <h2>第8章 · 证券化与金融危机</h2>
-    <p>亲手滑动底层房贷违约率，目睹 ABS 与 ABS CDO 瀑布层层击穿的恐怖杠杆，并透视 2008 年次贷“寄钥匙走人”负资产螺旋</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c08-p1">① ABS 与 CDO 损失瀑布模拟器（8.1 · 表8-1）</button>

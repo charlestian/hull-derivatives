@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch32 = {
   html: `
   <div class="ch-banner">
     <h2>第32章 · 短期利率无套利模型</h2>
-    <p>从“输出曲线”的均衡模型跃迁到“输入今天真实曲线”的无套利世界，亲手调节 θ(t) 与三叉树非标准回归分支</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c32-p1">① 无套利贴合曲线实验室（32.1）</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch12 = {
   html: `
   <div class="ch-banner">
     <h2>第12章 · 期权交易策略</h2>
-    <p>把不同执行价的 Call 和 Put 像乐高一样拼装：拆解单腿虚线如何合成你想要的任何盈亏曲线</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c12-p1">① 组合策略盈亏实验室</button>

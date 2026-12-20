@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch20 = {
   html: `
   <div class="ch-banner">
     <h2>第20章 · 波动率微笑</h2>
-    <p>拆穿 BSM 常数波动率假设：对比外汇对称肥尾微笑与 1987 后股票左偏冷笑，观察期限结构与微笑曲率随到期日衰减</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c20-p1">① 外汇微笑 vs 股票冷笑（20.2–20.3）</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch07 = {
   html: `
   <div class="ch-banner">
     <h2>第7章 · 互换合约</h2>
-    <p>亲手拆解 AAACorp 与 BBBCorp 的“比较优势”双赢拼图，并把利率互换拆成“固定债 − 浮动债”看懂估值跳动</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c07-p1">① 比较优势互换拆解器（7.5 · 表7-5）</button>

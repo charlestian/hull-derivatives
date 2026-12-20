@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch23 = {
   html: `
   <div class="ch-banner">
     <h2>第23章 · 波动率估计（EWMA 与 GARCH）</h2>
-    <p>模拟一次突发单日暴跌，看 GARCH(1,1) 如何拉着波动率向长期均衡 V_L 缓慢回归；对比 EWMA 指数衰减与等权移动平均的“幽灵悬崖”</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c23-p1">① GARCH(1,1) vs EWMA 冲击响应（23.3–23.6）</button>

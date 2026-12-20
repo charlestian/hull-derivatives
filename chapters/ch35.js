@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch35 = {
   html: `
   <div class="ch-banner">
     <h2>第35章 · 能源、天气与巨灾衍生品</h2>
-    <p>体验原油、天然气与电力截然不同的“均值回归 + 季节波峰 + 不可存储尖峰”，亲手计算 HDD/CDD 天气期权赔付</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c35-p1">① 能源季节性与均值回归模拟（35.3–35.4）</button>

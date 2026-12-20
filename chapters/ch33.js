@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch33 = {
   html: `
   <div class="ch-banner">
     <h2>第33章 · 远期利率模型（HJM & LMM / BGM）</h2>
-    <p>把视角从单点短期利率升级为整条远期利率曲线的波浪演化，亲眼见证 HJM 如何用波动率锁死无套利漂移项</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c33-p1">① 远期利率曲线动态演化（33.1–33.2）</button>

@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch31 = {
   html: `
   <div class="ch-banner">
     <h2>第31章 · 短期利率均衡模型（Vasicek & CIR）</h2>
-    <p>把 Vasicek 和 CIR 放在同一张图上感受橡皮筋均值回归与负利率边界，再亲手把收益率曲线拉成正常、驼峰与倒挂</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c31-p1">① Vasicek vs CIR 均值回归与负利率</button>

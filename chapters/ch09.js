@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch09 = {
   html: `
   <div class="ch-banner">
     <h2>第9章 · 价值调节量 XVA</h2>
-    <p>直观测算交易对手违约风险如何啃噬衍生品真实价值（CVA 与错向风险），并见证净额结算与 CSA 抵押品如何把 CVA 削去九成</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c09-p1">① CVA 计算实验室与错向风险（9.1）</button>

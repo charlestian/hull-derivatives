@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch26 = {
   html: `
   <div class="ch-banner">
     <h2>第26章 · 奇异期权（Exotic Options）</h2>
-    <p>亲眼见证障碍红线一触即失效的“敲出魔法”，以及亚式均价如何抹平毛刺、把期权费直接砍掉四成</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c26-p1">① 障碍期权敲出模拟器</button>

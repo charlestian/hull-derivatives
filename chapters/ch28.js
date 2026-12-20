@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch28 = {
   html: `
   <div class="ch-banner">
     <h2>第28章 · 鞅与测度（Martingales & Measures）</h2>
-    <p>亲手切换“美元现金 / 零息债券 / 标的股票”三把尺子看资产漂移如何被熨平为鞅，再体验 T-远期测度一键消解随机利率的魔法</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c28-p1">① 换尺子看世界：计价单位变换器</button>

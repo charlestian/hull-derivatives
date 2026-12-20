@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch37 = {
   html: `
   <div class="ch-banner">
     <h2>第37章 · 华尔街衍生品巨亏复盘与风控铁律</h2>
-    <p>全书终章压轴：对比历史 8 大金融惨案亏损额、亲历 30 倍杠杆 3.3% 即爆仓的灭顶曲线，并用五维雷达检测机构爆雷红线</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c37-p1">① 巨亏惨案档案与杠杆灭顶模拟器（37.1）</button>

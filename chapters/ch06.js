@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch06 = {
   html: `
   <div class="ch-banner">
     <h2>第6章 · 利率期货</h2>
-    <p>亲眼见证市场利率跨过 6% 分水岭时“最便宜可交割券 CTD”的冠军切换，并用国债期货像旋钮一样精准锁定债券组合久期</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c06-p1">① 最便宜可交割券 CTD 筛选器（6.2）</button>

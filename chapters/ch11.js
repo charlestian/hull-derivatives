@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch11 = {
   html: `
   <div class="ch-banner">
     <h2>第11章 · 期权价格性质</h2>
-    <p>用无套利杠杆锁定看涨-看跌平价利润，并亲眼看见“无股息美式看涨为何活着比死了值钱”</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c11-p1">① 看涨-看跌平价套利探测器</button>

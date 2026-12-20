@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch01 = {
   html: `
   <div class="ch-banner">
     <h2>第1章 · 衍生品市场导论</h2>
-    <p>期权折线、远期直线、无套利天平、期权贵贱直觉与对冲杠杆对比</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c1-p1">① 期权四象限</button>
@@ -187,9 +186,13 @@ window.LAB_CHAPTERS.ch01 = {
 
     function drawOpt() {
       const K = +$('c1-ok').value, p = +$('c1-op').value, q = +$('c1-oq').value, sp = Math.max(K * .35, p * 3.5, 20);
-      const mn = Math.max(0, Math.floor((K - sp) / 5) * 5), mx = Math.ceil((K + sp) / 5) * 5;
-      $('c1-os').min = mn; $('c1-os').max = mx;
-      let S = +$('c1-os').value; S = Math.min(mx, Math.max(mn, S)); $('c1-os').value = S;
+      const osEl = $('c1-os'), S = +osEl.value;
+      let mn = Math.max(0, Math.floor((K - sp) / 5) * 5), mx = Math.ceil((K + sp) / 5) * 5;
+      /* keep the current S_T inside the range so moving K or the premium never moves S_T */
+      mn = Math.min(mn, Math.max(0, Math.floor(S / 5) * 5));
+      mx = Math.max(mx, Math.ceil(S / 5) * 5);
+      osEl.min = mn; osEl.max = mx;
+      osEl.value = S;
       ['c1-ok', 'c1-op', 'c1-os', 'c1-oq'].forEach(id => paintRange($(id)));
       $('c1-okv').textContent = '$' + K; $('c1-opv').textContent = '$' + p.toFixed(1); $('c1-osv').textContent = '$' + S.toFixed(1); $('c1-oqv').textContent = q + ' 股';
       const u = oPnl(OT, S, K, p), tot = u * q, isC = OT === 'lc' || OT === 'sc', isL = OT === 'lc' || OT === 'lp', be = isC ? K + p : K - p, ex = isC ? S > K : S < K;

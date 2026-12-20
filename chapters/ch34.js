@@ -5,7 +5,6 @@ window.LAB_CHAPTERS.ch34 = {
   html: `
   <div class="ch-banner">
     <h2>第34章 · 非常规互换再探讨</h2>
-    <p>拆解结构化互换的“高息诱惑与隐藏期权”：亲手测试区间计息走廊悬崖，以及 1 亿美元股权互换的双向现金流</p>
   </div>
   <div class="tabs">
     <button class="tab on" data-t="c34-p1">① 区间计息互换收益模拟器（34.5.1）</button>
