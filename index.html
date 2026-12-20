@@ -473,6 +473,8 @@ input[type=range]::-moz-range-thumb{
 .doc-card h1{font-family:var(--serif)}
 .doc-card h2{font-family:var(--serif);border-left:0;padding-left:0;color:var(--ink)}
 .doc-card h2::before{content:"";display:block;width:30px;height:3px;border-radius:2px;background:var(--gold);margin-bottom:8px}
+.doc-card h1 + hr{display:none}
+.doc-card h1 + h2::before,.doc-card h1 + hr + h2::before{content:none;display:none}
 .doc-card blockquote{border-left-color:var(--gold)}
 .plan-hero{background:linear-gradient(140deg,var(--navy) 0%,#14305c 70%,#1a4076 100%);border:0;color:#e6eefa;
   padding:20px 28px;box-shadow:var(--shadow-pop)}
@@ -515,7 +517,8 @@ input[type=range]::-moz-range-thumb{
   .book-hero .big{font-size:140px;top:-24px}
   #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.94);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--outline);
-    padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateY(var(--bar-shift,0px))}
   #tabbar button{flex:1;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:13px;
     display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;min-height:52px}
   #tabbar button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1386,7 +1389,9 @@ function navigate(m, id, skipHash) {
     try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (_) {}
   }
   syncChrome(); renderNav();
+  barAt = $("scroll").scrollTop;
   $("scroll").scrollTop = 0;
+  if ($("scroll").scrollTop <= 4) moveTabbar(0);
   var stage = $("stage");
   if (m === "plan") { renderPlan(stage); return; }
   if (m === "book") { renderBook(stage, chapter); return; }
@@ -1570,10 +1575,26 @@ window.addEventListener("resize", function () {
     if (mode === "lab") { var m = window.LAB_CHAPTERS[chapter]; if (m && m.onResize) m.onResize(); }
   }, 150);
 });
+var barShift = 0, barAt = 0;
+function moveTabbar(y) {
+  var bar = $("tabbar");
+  if (window.innerWidth > 979) {
+    barShift = 0;
+    barAt = y;
+    bar.style.removeProperty("--bar-shift");
+    return;
+  }
+  var dy = y - barAt;
+  barAt = y;
+  if (y <= 4) barShift = 0;
+  else barShift = Math.max(0, Math.min(bar.offsetHeight + 18, barShift + dy));
+  bar.style.setProperty("--bar-shift", (barShift < 0.5 ? 0 : barShift) + "px");
+}
 $("scroll").addEventListener("scroll", function () {
   var el = this, max = el.scrollHeight - el.clientHeight;
   $("progress").firstElementChild.style.width =
     (mode === "note" && max > 200 ? Math.min(100, el.scrollTop / max * 100) : 0) + "%";
+  moveTabbar(el.scrollTop);
 }, { passive: true });
 
 /* swipe to change chapter; never steal touches from charts, sliders or tab rails */
