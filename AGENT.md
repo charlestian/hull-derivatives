@@ -48,6 +48,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 ## 交互与主题约定（2026-12-20 重做版）
 
 - **桌面**：左侧章节侧栏（6 阶段分组、可筛章节）+ 顶部模块切换；**手机**（≤979px）：底部模块栏（第一项文案是「主页」）、抽屉选章、左右滑切章。
+- **液态玻璃**：侧栏、顶栏、底栏、搜索面板、章首卡片和路线阶段卡用 `assets/liquid-glass.js` 的 SVG 位移折射（移植自 [nikdelvin/liquid-glass](https://github.com/nikdelvin/liquid-glass)，MIT）。不支持 `backdrop-filter: url()` 时退回模糊玻璃。正文和实验卡片只做模糊玻璃，不要把折射滤镜铺到每个小按钮或整章正文上。底色是 `body::before` 的固定色块渐变，玻璃才有东西可折。`index.html` 与 `original.html` 一起改。
 - **跨模块锁章**：切换模块不丢当前章节（前言切到其他模块时落到第 1 章）；学习路线不绑章节。
 - **全局搜索**：顶栏按钮 / `⌘K` / `/` 打开，搜章节、笔记全文、实验名，命中笔记时跳转后高亮定位；`←` / `→` 切章，`Esc` 关闭浮层。
 - **夜间主题**：顶栏月亮/太阳一键切换，`html[data-theme="dark"]`，深蓝底 + 金色高亮；首次打开跟系统 `prefers-color-scheme`（`<head>` 里那行内联脚本，防闪白，不要挪走）。用户切过之后写入 `localStorage` 的 `hull-theme`，并放进地址 `?theme=`，这样 `index.html` ↔ `original.html`（含 `file://` 和另一份副本跳到 Pages）主题一致。切章的 `replaceState` 必须保留 search，不要把 `?theme=` 冲掉。切换不丢章节、滚动位置和实验参数。
