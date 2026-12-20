@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Options, Futures, and Other Derivatives · Hull 11th Ed</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230a2240'/%3E%3Cstop offset='100%25' stop-color='%231652b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='url(%23g)'/%3E%3Cpath d='M6 25.5 H30' stroke='%23ffffff' stroke-opacity='.22' stroke-width='1.2'/%3E%3Cpath d='M7 27 L29 9' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-dasharray='2.2 2.4'/%3E%3Cpath d='M7 24.5 H17 L29 10.5' fill='none' stroke='%23f5b82e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolygon points='17,21.2 20.3,24.5 17,27.8 13.7,24.5' fill='%23ffffff'/%3E%3C/svg%3E"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous" onload="window.__onMarkedReady && window.__onMarkedReady()"></script>
+<style>
+:root{
+  --bg:#f8f9fa;
+  --surface:#ffffff;
+  --surface-tonal:#f0f4f9;
+  --surface-hover:#e4ebf5;
+  --ink:#1f1f1f;
+  --ink-2:#444746;
+  --muted:#747775;
+  --outline:#dde3ea;
+  --blue:#1a73e8;
+  --blue-soft:#e8f0fe;
+  --blue-ink:#0b57d0;
+  --green:#137333;
+  --green-soft:#e6f4ea;
+  --red:#c5221f;
+  --red-soft:#fce8e6;
+  --amber:#b06000;
+  --amber-soft:#fef7e0;
+  --purple:#7627bb;
+  --shadow:0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(26,115,232,.05);
+  --shadow-pop:0 8px 30px rgba(15,23,42,.15), 0 2px 8px rgba(15,23,42,.08);
+  --radius-lg:22px;
+  --radius-md:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:"Google Sans","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.58;
+}
+
+/* Gemini-style Top App Bar */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(248,249,250,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--outline);
+}
+.topbar-in{
+  max-width:1120px;margin:0 auto;padding:9px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}
+.spark{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(10,34,64,.26);overflow:hidden;
+}
+.spark svg{width:100%;height:100%;display:block}
+.brand-txt{min-width:0}
+.brand-txt h1{margin:0;font-size:15px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0a2240}
+.brand-txt span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:7px;flex:none;position:relative}
+.pill-btn{
+  border:1px solid var(--outline);background:var(--surface);color:var(--ink);
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  transition:all .15s ease;white-space:nowrap;
+}
+.pill-btn:hover{background:var(--surface-tonal);border-color:#c4cdd9}
+.pill-btn.primary{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.pill-btn.primary:hover{background:#d3e3fd}
+.pill-btn.mode-btn{
+  background:var(--surface);border:1.5px solid #c2d7fa;color:var(--blue-ink);
+  box-shadow:0 1px 3px rgba(26,115,232,.1);
+}
+.pill-btn.mode-btn[aria-expanded="true"]{background:var(--blue-soft);border-color:var(--blue)}
+.pill-btn .caret{font-size:10px;transition:transform .18s ease}
+.pill-btn.mode-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+
+/* Popover Module Switcher Menu */
+.mode-menu{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:80;
+  width:min(308px, calc(100vw - 24px));
+  background:var(--surface);border:1px solid var(--outline);
+  border-radius:20px;padding:8px;box-shadow:var(--shadow-pop);
+  opacity:0;transform:translateY(-6px) scale(.97);pointer-events:none;
+  transition:opacity .16s ease, transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.mode-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.mode-menu-hd{
+  font-size:11px;font-weight:700;color:var(--muted);padding:4px 10px 6px;
+  letter-spacing:.03em;text-transform:uppercase;
+}
+.mode-opt{
+  width:100%;display:flex;align-items:center;gap:11px;
+  border:none;background:transparent;text-align:left;cursor:pointer;
+  padding:10px 11px;border-radius:14px;transition:background .14s;
+}
+.mode-opt:hover{background:var(--surface-tonal)}
+.mode-opt.active{background:var(--blue-soft)}
+.mode-ic{
+  width:36px;height:36px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:var(--surface-tonal);
+}
+.mode-opt.active .mode-ic{background:#fff;box-shadow:0 1px 4px rgba(26,115,232,.18)}
+.mode-meta{flex:1;min-width:0}
+.mode-name{font-size:13.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}
+.mode-opt.active .mode-name{color:var(--blue-ink)}
+.mode-desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.mode-chk{font-size:14px;font-weight:800;color:var(--blue);opacity:0}
+.mode-opt.active .mode-chk{opacity:1}
+
+@media(max-width:520px){
+  .topbar-in{padding:8px 10px}
+  .spark{width:30px;height:30px;border-radius:9px}
+  .brand-txt h1{font-size:13px}
+  .pill-btn{padding:6px 10px;font-size:12.5px}
+}
+
+/* Slide-over Syllabus Drawer (grouped by 6 major phases) */
+.backdrop{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.36);
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(340px,88vw);
+  background:var(--surface);box-shadow:-8px 0 32px rgba(0,0,0,.12);
+  transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-hd{
+  padding:15px 18px;border-bottom:1px solid var(--outline);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.drawer-hd h2{margin:0;font-size:16px;font-weight:600}
+.drawer-search{padding:10px 14px 4px}
+.drawer-search input{
+  width:100%;padding:9px 13px;border-radius:999px;border:1px solid var(--outline);
+  background:var(--surface-tonal);font-size:13px;color:var(--ink);outline:none;
+}
+.drawer-search input:focus{border-color:var(--blue);background:#fff}
+.icon-btn{
+  width:32px;height:32px;border-radius:50%;border:none;background:var(--surface-tonal);
+  color:var(--ink-2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
+}
+.drawer-body{flex:1;overflow-y:auto;padding:10px 14px 24px}
+.part{margin-bottom:14px}
+.part-title{font-size:11.5px;font-weight:700;color:var(--muted);padding:6px 10px 4px;letter-spacing:.02em}
+.ch-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:none;background:transparent;color:var(--ink);
+  padding:9px 12px;border-radius:12px;cursor:pointer;font-size:13.5px;text-align:left;
+  transition:background .15s;
+}
+.ch-item:hover:not(.locked){background:var(--surface-tonal)}
+.ch-item.active{background:var(--blue-soft);color:var(--blue-ink);font-weight:600}
+.ch-item.locked{opacity:.45;cursor:not-allowed}
+.ch-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-tonal);color:var(--ink-2);flex:none}
+.ch-item.active .ch-badge{background:#fff;color:var(--blue-ink)}
+
+/* Main Container */
+.main{max-width:1120px;margin:0 auto;padding:16px 16px 20px}
+.ch-banner{margin-bottom:12px}
+.ch-banner h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.ch-banner p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+.pager{
+  max-width:1120px;margin:0 auto;padding:4px 16px 36px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.pager .pill-btn{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .pill-btn:disabled{opacity:.4;cursor:not-allowed}
+.pager.hidden{display:none}
+
+/* Segmented Pill Tabs */
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:14px;
+  background:var(--surface-tonal);border-radius:999px;width:fit-content;max-width:100%;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  border:none;background:transparent;color:var(--ink-2);
+  padding:8px 15px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;
+  white-space:nowrap;transition:all .18s ease;
+}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--surface);color:var(--blue-ink);box-shadow:0 1px 4px rgba(0,0,0,.09)}
+.pane{display:none}.pane.on{display:block}
+
+/* Chart-First Gemini Grid */
+.g-grid{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:14px;
+  align-items:start;
+}
+@media(max-width:900px){
+  .g-grid{grid-template-columns:1fr}
+  .main{padding:12px 12px 16px}
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--outline);
+  border-radius:var(--radius-lg);
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+.card-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;
+}
+.card-hd h3{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+.scrub-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:600;color:var(--blue-ink);
+  background:var(--blue-soft);padding:3px 10px;border-radius:999px;
+}
+
+/* Metric Strip */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.metric{background:var(--surface-tonal);border-radius:var(--radius-md);padding:9px 11px}
+.metric .lb{font-size:11.5px;color:var(--muted)}
+.metric .nm{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.g{color:var(--green)!important}.r{color:var(--red)!important}.a{color:var(--amber)!important}.b{color:var(--blue-ink)!important}
+
+/* Interactive Canvas Stage */
+.canvas-wrap{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:#fbfcfe;border:1px solid #e6ebf2;
+}
+canvas{
+  width:100%;height:310px;display:block;
+  touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none;
+}
+@media(max-width:900px){canvas{height:245px}}
+
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:12px;color:var(--ink-2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* Controls */
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--surface-tonal);padding:4px;border-radius:12px;margin-bottom:12px;
+}
+.sb{
+  border:none;background:transparent;color:var(--ink-2);
+  padding:7px 8px;border-radius:9px;cursor:pointer;font-size:12.5px;font-weight:600;
+  transition:all .15s;
+}
+.sb.on{background:var(--surface);color:var(--blue-ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{
+  border:1px solid var(--outline);background:var(--surface);color:var(--ink-2);
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .15s;
+}
+.chip:hover{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.chip.play{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.chip.play:hover{background:#1557b0;color:#fff}
+
+.ctrl{margin-bottom:13px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl-hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.ctrl-hd span:first-child{color:var(--ink-2);font-weight:500}
+.val-pill{
+  font-size:12.5px;font-weight:700;color:var(--blue-ink);
+  background:var(--blue-soft);padding:2px 9px;border-radius:999px;
+  font-variant-numeric:tabular-nums;
+}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;border-radius:999px;
+  background:#dde3ea;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.28);
+  transition:transform .12s ease;
+}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;
+  box-shadow:0 1px 5px rgba(0,0,0,.28);
+}
+
+.insight{
+  margin-top:12px;padding:12px 14px;border-radius:var(--radius-md);
+  font-size:13px;line-height:1.6;background:var(--blue-soft);color:var(--ink);
+}
+.insight.g{background:var(--green-soft)}
+.insight.a{background:var(--amber-soft)}
+.insight.r{background:var(--red-soft)}
+.insight b{font-weight:700}
+
+.step-card{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:10px 12px;border-radius:12px;background:var(--surface-tonal);margin-top:8px;font-size:13px;
+}
+.step-badge{
+  flex:0 0 22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;margin-top:1px;
+}
+.trap-box{
+  padding:11px 12px;border-radius:14px;background:var(--amber-soft);
+  border:1px dashed #f29900;margin-bottom:12px;
+}
+
+/* ===== Document Reader (精讲笔记 & 原书精读) ===== */
+.doc-shell{max-width:860px;margin:0 auto}
+.doc-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:12px;
+}
+.doc-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.doc-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--blue-soft);color:var(--blue-ink);
+}
+.doc-tag.book{background:#f3e8fd;color:#6b21a8}
+.doc-tag.note{background:var(--green-soft);color:var(--green)}
+.doc-actions{display:flex;flex-wrap:wrap;gap:6px}
+.doc-card{
+  background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-lg);
+  padding:26px 28px;box-shadow:var(--shadow);
+  font-size:15px;line-height:1.82;color:var(--ink);
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px){
+  .doc-card{padding:18px 16px;font-size:14.5px;line-height:1.78}
+}
+.doc-card h1{
+  font-size:22px;line-height:1.35;margin:0 0 14px;padding-bottom:10px;
+  border-bottom:1px solid var(--outline);letter-spacing:-.01em;
+}
+.doc-card h2{
+  font-size:18px;line-height:1.4;margin:26px 0 10px;color:var(--blue-ink);
+  padding-left:10px;border-left:3.5px solid var(--blue);
+}
+.doc-card h3{font-size:15.5px;line-height:1.45;margin:20px 0 8px;color:var(--ink)}
+.doc-card h4{font-size:14.5px;margin:16px 0 6px;color:var(--ink-2)}
+.doc-card p{margin:0 0 12px}
+.doc-card ul,.doc-card ol{margin:0 0 14px;padding-left:22px}
+.doc-card li{margin-bottom:5px}
+.doc-card blockquote{
+  margin:14px 0;padding:11px 15px;border-radius:12px;
+  background:var(--surface-tonal);border-left:3.5px solid var(--blue);color:var(--ink-2);
+}
+.doc-card blockquote p:last-child{margin-bottom:0}
+.doc-card hr{border:none;border-top:1px solid var(--outline);margin:22px 0}
+.doc-card a{color:var(--blue);text-decoration:none;font-weight:500}
+.doc-card a:hover{text-decoration:underline}
+.doc-card code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  background:var(--surface-tonal);padding:2px 6px;border-radius:6px;color:#0b57d0;
+}
+.doc-card pre{
+  background:#f3f6fb;border:1px solid var(--outline);border-radius:12px;
+  padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:14px 0;
+}
+.doc-card pre code{background:transparent;padding:0;color:var(--ink)}
+.doc-card img{
+  max-width:100%;height:auto;display:block;margin:16px auto;
+  border-radius:12px;border:1px solid var(--outline);background:#fff;padding:4px;
+}
+.doc-card .mineru-algorithm{
+  background:var(--surface-tonal);border:1px solid var(--outline);
+  border-radius:14px;padding:12px 14px;margin:14px 0;overflow-x:auto;
+}
+.table-scroll{
+  width:100%;overflow-x:auto;margin:14px 0;border-radius:12px;border:1px solid var(--outline);
+}
+.doc-card table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.55;min-width:420px}
+.doc-card th,.doc-card td{padding:9px 12px;border-bottom:1px solid var(--outline);text-align:left;vertical-align:top}
+.doc-card th{background:var(--surface-tonal);font-weight:700;color:var(--ink);white-space:nowrap}
+.doc-card tr:last-child td{border-bottom:none}
+.doc-card tr:nth-child(even) td{background:#fafcff}
+.doc-card .katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:12px 0}
+
+/* Inline Section TOC inside Original Book */
+.book-toc{
+  background:var(--surface-tonal);border:1px solid var(--outline);
+  border-radius:14px;padding:10px 14px;margin-bottom:16px;
+}
+.book-toc summary{
+  cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2);
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+.book-toc summary::-webkit-details-marker{display:none}
+.book-toc-list{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;
+}
+.book-toc-list a{
+  font-size:12px;padding:4px 10px;border-radius:999px;background:#fff;
+  border:1px solid var(--outline);color:var(--ink-2);text-decoration:none;
+}
+.book-toc-list a:hover{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+
+.loading-box{
+  text-align:center;padding:56px 20px;color:var(--muted);font-size:14px;
+}
+
+/* ===== Learning Plan Dashboard (学习路线) ===== */
+.plan-hero{
+  background:linear-gradient(135deg,#eef4ff 0%,#f5f0ff 55%,#edf8f1 100%);
+  border:1px solid var(--outline);border-radius:var(--radius-lg);
+  padding:20px 22px;margin-bottom:16px;
+}
+.plan-hero h2{margin:0 0 6px;font-size:21px;font-weight:700}
+.plan-hero p{margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+.plan-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.plan-stats{grid-template-columns:repeat(2,1fr)}}
+.pstat{
+  background:rgba(255,255,255,.86);border:1px solid rgba(221,227,234,.9);
+  border-radius:14px;padding:11px 13px;
+}
+.pstat .k{font-size:11.5px;color:var(--muted)}
+.pstat .v{font-size:20px;font-weight:800;color:var(--blue-ink);margin-top:2px}
+.phase-card{
+  background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-lg);
+  padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+.phase-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--outline);flex-wrap:wrap;
+}
+.phase-hd h3{margin:0;font-size:15.5px;font-weight:700;color:var(--ink)}
+.phase-hd span{font-size:12px;color:var(--green);background:var(--green-soft);padding:2px 9px;border-radius:999px;font-weight:600}
+.plan-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 8px;border-bottom:1px solid #f1f4f8;flex-wrap:wrap;
+}
+.plan-row:last-child{border-bottom:none}
+.plan-info{flex:1;min-width:210px}
+.plan-title{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.plan-stars{font-size:11px;color:#b06000;background:var(--amber-soft);padding:1px 7px;border-radius:999px}
+.plan-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.plan-btns{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+.mini-btn{
+  border:1px solid var(--outline);background:var(--surface);color:var(--ink-2);
+  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+  transition:all .14s;
+}
+.mini-btn:hover{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.mini-btn.lab{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
+.mini-btn.lab:hover{background:#d3e3fd}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand" onclick="switchMode('plan')" title="点击查看全书学习路线">
+        <div class="spark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="exchBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a2240"/>
+                <stop offset="55%" stop-color="#113b78"/>
+                <stop offset="100%" stop-color="#1a63d8"/>
+              </linearGradient>
+              <linearGradient id="exchGold" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#fde047"/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="9" fill="url(#exchBg)"/>
+            <!-- Subtle exchange globe arcs (CME/ICE heritage) -->
+            <circle cx="18" cy="18" r="13.5" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1"/>
+            <path d="M5 24.5 H31" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>
+            <!-- Linear Forward/Futures diagonal -->
+            <path d="M7.5 27.5 L28.5 8.5" stroke="#7dd3fc" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.2 2.4"/>
+            <!-- Option Hockey-Stick Payoff Curve (CBOE/Derivatives emblem) -->
+            <path d="M7 24.5 H17 L29 10" fill="none" stroke="url(#exchGold)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Strike / Clearing Diamond Node -->
+            <polygon points="17,21 20.5,24.5 17,28 13.5,24.5" fill="#ffffff"/>
+            <circle cx="29" cy="10" r="2.1" fill="#fde047"/>
+          </svg>
+        </div>
+        <div class="brand-txt">
+          <h1>Options, Futures, and Other Derivatives</h1>
+          <span id="top-sub">Hull 11th Ed · 原书精读 · 精讲笔记 · 交互实验</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn mode-btn" id="mode-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleModeMenu(event)">
+          <span id="mode-btn-label">🧪 交互实验</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="mode-menu" id="mode-menu" role="menu">
+          <div class="mode-menu-hd">切换学习模块</div>
+          <button class="mode-opt" data-mode="book" onclick="switchMode('book')">
+            <div class="mode-ic">📖</div>
+            <div class="mode-meta">
+              <div class="mode-name">原书精读</div>
+              <div class="mode-desc">Hull 第11版全本中文原文与原图</div>
+            </div>
+            <span class="mode-chk">✓</span>
+          </button>
+          <button class="mode-opt" data-mode="plan" onclick="switchMode('plan')">
+            <div class="mode-ic">🗺️</div>
+            <div class="mode-meta">
+              <div class="mode-name">学习路线</div>
+              <div class="mode-desc">6 大阶段 37 章知识地图与进度</div>
+            </div>
+            <span class="mode-chk">✓</span>
+          </button>
+          <button class="mode-opt" data-mode="note" onclick="switchMode('note')">
+            <div class="mode-ic">📝</div>
+            <div class="mode-meta">
+              <div class="mode-name">精讲笔记</div>
+              <div class="mode-desc">37 篇直觉拆解、数学补给与速查卡</div>
+            </div>
+            <span class="mode-chk">✓</span>
+          </button>
+          <button class="mode-opt" data-mode="lab" onclick="switchMode('lab')">
+            <div class="mode-ic">🧪</div>
+            <div class="mode-meta">
+              <div class="mode-name">交互实验</div>
+              <div class="mode-desc">37 章 · 81 个可触摸滑动可视化控件</div>
+            </div>
+            <span class="mode-chk">✓</span>
+          </button>
+        </div>
+        <button class="pill-btn primary" onclick="toggleDrawer(true)">📚 目录 ▾</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hd">
+      <h2>全书 37 章导航</h2>
+      <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-search">
+      <input type="search" id="nav-search" placeholder="🔍 搜索章节或关键词（如 BSM、互换、CDO）" oninput="renderNav()"/>
+    </div>
+    <div class="drawer-body" id="nav-root"></div>
+  </aside>
+
+  <main class="main" id="stage"></main>
+  <nav class="pager" id="pager">
+    <button class="pill-btn" id="btn-prev" onclick="stepChapter(-1)">← 上一章</button>
+    <button class="pill-btn primary" id="btn-next" onclick="stepChapter(1)">下一章 →</button>
+  </nav>
+
+<script>
+window.LAB_CHAPTERS = {};
+
+const MODES = {
+  book: { label: "📖 原书精读", short: "原书精读" },
+  plan: { label: "🗺️ 学习路线", short: "学习路线" },
+  note: { label: "📝 精讲笔记", short: "精讲笔记" },
+  lab:  { label: "🧪 交互实验", short: "交互实验" }
+};
+
+const SYLLABUS = [
+  {
+    part: "阶段一 · 衍生品基石与线性产品（第1–7章）",
+    chapters: [
+      { id: "ch01", title: "第1章 衍生品市场导论", stars: "★", summary: "远期/期货/期权四象限、三类交易员" },
+      { id: "ch02", title: "第2章 期货与清算机制", stars: "★", summary: "保证金、逐日盯市、CCP清算、LTCM" },
+      { id: "ch03", title: "第3章 期货对冲策略", stars: "★★", summary: "基差风险、最小方差对冲、股指Beta调仓、MG案例" },
+      { id: "ch04", title: "第4章 利率基础", stars: "★★", summary: "数学补给站#2（e与连续复利）、拔靴法、FRA、久期与凸性" },
+      { id: "ch05", title: "第5章 远期与期货定价", stars: "★★", summary: "持有成本模型、无套利演示、便利收益率与期限结构" },
+      { id: "ch06", title: "第6章 利率期货", stars: "★★", summary: "天数惯例、国债转换因子与CTD、SOFR期货、久期对冲" },
+      { id: "ch07", title: "第7章 互换合约", stars: "★★", summary: "比较优势论证、利率互换双债估值、货币互换" }
+    ]
+  },
+  {
+    part: "阶段二 · 危机演进与估值调节（第8–9章）",
+    chapters: [
+      { id: "ch08", title: "第8章 证券化与金融危机", stars: "★", summary: "ABS/CDO瀑布分层、次贷违约传导与相关性飙升" },
+      { id: "ch09", title: "第9章 价值调节量 XVA", stars: "★★", summary: "CVA/DVA/FVA、错向风险与ISDA/CSA抵押品压缩" }
+    ]
+  },
+  {
+    part: "阶段三 · 期权世界与 BSM 核心（第10–19章）",
+    chapters: [
+      { id: "ch10", title: "第10章 期权市场机制", stars: "★", summary: "内在与时间价值、裸卖保证金、权证与可转债稀释" },
+      { id: "ch11", title: "第11章 期权价格性质", stars: "★★", summary: "6大因素、价格上下界、看涨-看跌平价无套利与提前行权" },
+      { id: "ch12", title: "第12章 期权交易策略", stars: "★", summary: "备兑/保护性看跌、牛熊价差、蝶式、跨式与宽跨式" },
+      { id: "ch13", title: "第13章 二叉树定价", stars: "★★", summary: "数学补给站#3（风险中性定价）、单/两步树、CRR收敛" },
+      { id: "ch14", title: "第14章 维纳过程与伊藤引理", stars: "★★★", summary: "布朗运动、几何布朗运动GBM、波动率拖曳直觉" },
+      { id: "ch15", title: "第15章 BSM 定价模型", stars: "★★★", summary: "BSM公式拆解、N(d1)/N(d2)含义、隐含波动率IV反推" },
+      { id: "ch16", title: "第16章 雇员股票期权", stars: "★★", summary: "归属期与提前行权倍数模型、股权稀释因子调整" },
+      { id: "ch17", title: "第17章 股指与货币期权", stars: "★★", summary: "连续收益率q、组合保险、外汇Garman-Kohlhagen模型" },
+      { id: "ch18", title: "第18章 期货期权定价", stars: "★★", summary: "Black(1976)模型、期货期权与现货期权对比" },
+      { id: "ch19", title: "第19章 希腊值风险指标", stars: "★★★", summary: "Delta/Gamma/Theta/Vega/Rho全景与动态Delta对冲" }
+    ]
+  },
+  {
+    part: "阶段四 · 波动率、数值法与风控（第20–23章）",
+    chapters: [
+      { id: "ch20", title: "第20章 波动率微笑", stars: "★★", summary: "外汇对称微笑 vs 股票左偏冷笑、肥尾分布与波动率曲面" },
+      { id: "ch21", title: "第21章 数值方法", stars: "★★★", summary: "二叉/三叉树、蒙特卡洛方差缩减（对偶变量）、有限差分" },
+      { id: "ch22", title: "第22章 在险价值 VaR/ES", stars: "★★", summary: "VaR盲区、一致性测度预期亏空ES、分散化VaR与历史模拟" },
+      { id: "ch23", title: "第23章 波动率估计 GARCH", stars: "★★★", summary: "波动率聚集、EWMA与GARCH(1,1)均值回归预测" }
+    ]
+  },
+  {
+    part: "阶段五 · 信用、奇异与进阶定价（第24–28章）",
+    chapters: [
+      { id: "ch24", title: "第24章 信用风险", stars: "★★★", summary: "违约强度与信用利差、莫顿(Merton)结构模型与违约距离" },
+      { id: "ch25", title: "第25章 信用衍生品 CDS/CDO", stars: "★★", summary: "CDS利差估值、CDX指数、高斯Copula相关性对CDO影响" },
+      { id: "ch26", title: "第26章 奇异期权", stars: "★★★", summary: "障碍期权敲入/敲出平价、亚式均价期权、回望与波动率互换" },
+      { id: "ch27", title: "第27章 模型与数值算法", stars: "★★★★", summary: "CEV、Merton跳跃扩散、Heston随机波动率与Dupire局部波动率" },
+      { id: "ch28", title: "第28章 鞅与测度", stars: "★★★★", summary: "计价单位(Numeraire)、等价鞅测度与T-远期测度" }
+    ]
+  },
+  {
+    part: "阶段六 · 利率模型、能源实物与案例（第29–37章）",
+    chapters: [
+      { id: "ch29", title: "第29章 利率衍生产品", stars: "★★★", summary: "债券期权、利率上限Cap/领子Collar、Swaption互换期权" },
+      { id: "ch30", title: "第30章 凸性与 Quanto 调整", stars: "★★★", summary: "CMS凸性调整、延迟支付时间调整、跨币种Quanto漂移修正" },
+      { id: "ch31", title: "第31章 均衡利率模型", stars: "★★★★", summary: "短期利率均值回归、Vasicek(可负利率) vs CIR" },
+      { id: "ch32", title: "第32章 无套利利率模型", stars: "★★★★", summary: "Ho-Lee、Hull-White单因子时变漂移与三叉树贴合" },
+      { id: "ch33", title: "第33章 远期利率模型 HJM/LMM", stars: "★★★★", summary: "HJM无套利漂移锁定、LMM/BGM市场模型与MBS/OAS" },
+      { id: "ch34", title: "第34章 互换再探讨", stars: "★★★", summary: "摊销/复利/CMS/股权互换TRS、区间计息互换与宝洁案例" },
+      { id: "ch35", title: "第35章 能源商品衍生品", stars: "★★", summary: "能源均值回归/季节性/电力尖峰、天气HDD/CDD与巨灾债券" },
+      { id: "ch36", title: "第36章 实物期权", stars: "★★", summary: "延迟/扩张/放弃/转换期权，二叉树逆转负NPV项目" },
+      { id: "ch37", title: "第37章 金融损失案例", stars: "★", summary: "霸菱/LTCM/兴业/伦敦鲸/橘子郡/MG复盘与风控铁律清单" }
+    ]
+  }
+];
+const ALL_CHAPTERS = SYLLABUS.flatMap(g => g.chapters);
+const CHAPTER_MAP = Object.fromEntries(ALL_CHAPTERS.map(c => [c.id, c]));
+
+/* ===== Popover Menu & Drawer Controls ===== */
+function toggleModeMenu(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('mode-menu');
+  const btn = document.getElementById('mode-trigger');
+  const open = !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+function closeModeMenu() {
+  const menu = document.getElementById('mode-menu');
+  const btn = document.getElementById('mode-trigger');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  const menu = document.getElementById('mode-menu');
+  const btn = document.getElementById('mode-trigger');
+  if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) {
+    closeModeMenu();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModeMenu(); toggleDrawer(false); }
+});
+
+function toggleDrawer(open) {
+  if (open) closeModeMenu();
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('backdrop').classList.toggle('open', open);
+}
+
+/* ===== Shared Canvas & Slider Utilities (used by ch01..ch37) ===== */
+window.syncRanges = function(root = document) {
+  root.querySelectorAll('input[type=range]').forEach(el => {
+    const paint = () => {
+      const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+      const pct = Math.max(0, Math.min(100, ((val - min) / Math.max(max - min, 1e-9)) * 100));
+      el.style.background = `linear-gradient(90deg, #1a73e8 ${pct}%, #dde3ea ${pct}%)`;
+    };
+    paint();
+    el.addEventListener('input', paint);
+  });
+};
+window.paintRange = function(el) {
+  if (!el) return;
+  const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+  const pct = Math.max(0, Math.min(100, ((val - min) / Math.max(max - min, 1e-9)) * 100));
+  el.style.background = `linear-gradient(90deg, #1a73e8 ${pct}%, #dde3ea ${pct}%)`;
+};
+
+window.prepCanvas = function(id, height) {
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const h = height || (window.innerWidth <= 900 ? 245 : 310);
+  const w = Math.max(c.getBoundingClientRect().width || 330, 260);
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+};
+
+window.bindChartScrub = function(canvasId, getRange, onValue) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  let dragging = false;
+  const update = (clientX) => {
+    const rect = c.getBoundingClientRect();
+    const { padL, padR, min, max, step } = getRange();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padL) / Math.max(rect.width - padL - padR, 1)));
+    let val = min + ratio * (max - min);
+    if (step) val = Math.round(val / step) * step;
+    onValue(Math.max(min, Math.min(max, val)));
+  };
+  c.addEventListener('pointerdown', e => { dragging = true; try { c.setPointerCapture(e.pointerId); } catch (_) {} update(e.clientX); });
+  c.addEventListener('pointermove', e => { if (dragging) update(e.clientX); });
+  const end = () => { dragging = false; };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointercancel', end);
+};
+
+window.drawPill = function(ctx, cx, cy, text, w, padL, padR, accent = '#1a73e8') {
+  ctx.save();
+  ctx.font = '600 11.5px -apple-system, "PingFang SC", sans-serif';
+  const tw = ctx.measureText(text).width + 20;
+  const th = 26, r = 13;
+  let tx = Math.max(padL + 4, Math.min(w - padR - tw - 4, cx - tw / 2));
+  let ty = cy > 42 ? cy - 36 : cy + 14;
+  ctx.shadowColor = 'rgba(15,23,42,.14)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = 'rgba(255,255,255,.96)';
+  ctx.beginPath();
+  ctx.moveTo(tx + r, ty);
+  ctx.lineTo(tx + tw - r, ty);
+  ctx.quadraticCurveTo(tx + tw, ty, tx + tw, ty + r);
+  ctx.lineTo(tx + tw, ty + th - r);
+  ctx.quadraticCurveTo(tx + tw, ty + th, tx + tw - r, ty + th);
+  ctx.lineTo(tx + r, ty + th);
+  ctx.quadraticCurveTo(tx, ty + th, tx, ty + th - r);
+  ctx.lineTo(tx, ty + r);
+  ctx.quadraticCurveTo(tx, ty, tx + r, ty);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.arc(tx + 9, ty + th / 2, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1f1f1f';
+  ctx.textAlign = 'left';
+  ctx.fillText(text, tx + 16, ty + 17);
+  ctx.restore();
+};
+
+/* ===== Math + Markdown Rendering Helpers ===== */
+function renderMath(el) {
+  if (!el || !window.renderMathInElement) return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+      throwOnError: false
+    });
+  } catch (_) {}
+}
+
+function fallbackMarkdown(md) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  const lines = md.split(/\r?\n/);
+  let out = [], inUl = false, inOl = false, i = 0;
+  const closeList = () => { if (inUl) { out.push('</ul>'); inUl = false; } if (inOl) { out.push('</ol>'); inOl = false; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { closeList(); i++; continue; }
+    if (/^---+$/.test(l.trim())) { closeList(); out.push('<hr/>'); i++; continue; }
+    const hm = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (hm) { closeList(); const n = hm[1].length; out.push(`<h${n}>${inline(hm[2])}</h${n}>`); i++; continue; }
+    if (l.startsWith('>')) {
+      closeList();
+      const bq = [];
+      while (i < lines.length && lines[i].startsWith('>')) { bq.push(inline(lines[i].replace(/^>\s?/, ''))); i++; }
+      out.push(`<blockquote><p>${bq.join('<br/>')}</p></blockquote>`);
+      continue;
+    }
+    if (l.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+      closeList();
+      const splitRow = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const ths = splitRow(l).map(c => `<th>${inline(c)}</th>`).join('');
+      i += 2;
+      const trs = [];
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+        trs.push('<tr>' + splitRow(lines[i]).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>');
+        i++;
+      }
+      out.push(`<table><thead><tr>${ths}</tr></thead><tbody>${trs.join('')}</tbody></table>`);
+      continue;
+    }
+    const ulm = /^\s*[-*]\s+(.*)$/.exec(l);
+    if (ulm) { if (inOl) closeList(); if (!inUl) { out.push('<ul>'); inUl = true; } out.push(`<li>${inline(ulm[1])}</li>`); i++; continue; }
+    const olm = /^\s*\d+\.\s+(.*)$/.exec(l);
+    if (olm) { if (inUl) closeList(); if (!inOl) { out.push('<ol>'); inOl = true; } out.push(`<li>${inline(olm[1])}</li>`); i++; continue; }
+    closeList();
+    out.push(`<p>${inline(l)}</p>`);
+    i++;
+  }
+  closeList();
+  return out.join('\n');
+}
+
+function renderMarkdownSafe(md) {
+  const mathStore = [];
+  // Preserve code blocks first, then display math and inline math so marked doesn't mangle _ or *
+  let safe = md.replace(/```[\s\S]*?```/g, m => {
+    const k = `@@CODE_${mathStore.length}@@`;
+    mathStore.push({ k, v: m, isCode: true });
+    return k;
+  });
+  safe = safe.replace(/\$\$[\s\S]*?\$\$/g, m => {
+    const k = `@@MATH_${mathStore.length}@@`;
+    mathStore.push({ k, v: m });
+    return k;
+  });
+  safe = safe.replace(/(^|[^\\])\$([^\n$]+?)\$/g, (all, pre, inner) => {
+    const k = `@@MATH_${mathStore.length}@@`;
+    mathStore.push({ k, v: `$${inner}$` });
+    return pre + k;
+  });
+  // Restore code blocks before marked parses
+  mathStore.forEach(item => { if (item.isCode) safe = safe.replace(item.k, item.v); });
+  let html = window.marked ? window.marked.parse(safe, { gfm: true, breaks: false }) : fallbackMarkdown(safe);
+  mathStore.forEach(item => {
+    if (!item.isCode) html = html.split(item.k).join(item.v);
+  });
+  return html;
+}
+
+function enhanceDocTables(container) {
+  container.querySelectorAll('table').forEach(tbl => {
+    if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    tbl.parentNode.insertBefore(wrap, tbl);
+    wrap.appendChild(tbl);
+  });
+}
+</script>
+
+<!-- Bundled notes (works offline on file:// & instant on https://) -->
+<script src="content/notes_bundle.js?v=1"></script>
+
+<!-- All 37 Interactive Chapter Modules -->
+<script src="chapters/ch01.js?v=3"></script>
+<script src="chapters/ch02.js?v=3"></script>
+<script src="chapters/ch03.js?v=3"></script>
+<script src="chapters/ch04.js?v=1"></script>
+<script src="chapters/ch05.js?v=1"></script>
+<script src="chapters/ch06.js?v=1"></script>
+<script src="chapters/ch07.js?v=1"></script>
+<script src="chapters/ch08.js?v=1"></script>
+<script src="chapters/ch09.js?v=1"></script>
+<script src="chapters/ch10.js?v=1"></script>
+<script src="chapters/ch11.js?v=1"></script>
+<script src="chapters/ch12.js?v=1"></script>
+<script src="chapters/ch13.js?v=1"></script>
+<script src="chapters/ch14.js?v=1"></script>
+<script src="chapters/ch15.js?v=1"></script>
+<script src="chapters/ch16.js?v=1"></script>
+<script src="chapters/ch17.js?v=1"></script>
+<script src="chapters/ch18.js?v=1"></script>
+<script src="chapters/ch19.js?v=1"></script>
+<script src="chapters/ch20.js?v=1"></script>
+<script src="chapters/ch21.js?v=1"></script>
+<script src="chapters/ch22.js?v=1"></script>
+<script src="chapters/ch23.js?v=1"></script>
+<script src="chapters/ch24.js?v=1"></script>
+<script src="chapters/ch25.js?v=1"></script>
+<script src="chapters/ch26.js?v=1"></script>
+<script src="chapters/ch27.js?v=1"></script>
+<script src="chapters/ch28.js?v=1"></script>
+<script src="chapters/ch29.js?v=1"></script>
+<script src="chapters/ch30.js?v=1"></script>
+<script src="chapters/ch31.js?v=1"></script>
+<script src="chapters/ch32.js?v=1"></script>
+<script src="chapters/ch33.js?v=1"></script>
+<script src="chapters/ch34.js?v=1"></script>
+<script src="chapters/ch35.js?v=1"></script>
+<script src="chapters/ch36.js?v=1"></script>
+<script src="chapters/ch37.js?v=1"></script>
+
+<script>
+let activeMode = 'lab';
+let activeChapter = 'ch01';
+let renderToken = 0;
+const fetchCache = new Map();
+
+async function fetchTextCached(url) {
+  if (fetchCache.has(url)) return fetchCache.get(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const txt = await res.text();
+  fetchCache.set(url, txt);
+  return txt;
+}
+
+async function loadNoteText(key) {
+  if (window.NOTES_BUNDLE && typeof window.NOTES_BUNDLE[key] === 'string') {
+    return window.NOTES_BUNDLE[key];
+  }
+  const url = key === 'study_plan' ? 'content/study_plan.md' : `content/notes/${key}.md`;
+  return fetchTextCached(url);
+}
+
+function loadBookScript(key) {
+  return new Promise((resolve, reject) => {
+    if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === 'string') {
+      resolve(window.BOOK_PAGES[key]);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = `book/js/${key}.js?v=1`;
+    s.onload = () => {
+      if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === 'string') {
+        resolve(window.BOOK_PAGES[key]);
+      } else {
+        reject(new Error('章节脚本内容为空'));
+      }
+    };
+    s.onerror = () => reject(new Error('章节脚本加载失败'));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadBookHtml(key) {
+  try {
+    return await loadBookScript(key);
+  } catch (_) {
+    return fetchTextCached(`book/${key}.html`);
+  }
+}
+
+function updateModeUI() {
+  document.getElementById('mode-btn-label').textContent = MODES[activeMode].label;
+  document.querySelectorAll('.mode-opt').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === activeMode);
+  });
+}
+
+function renderNav() {
+  const qEl = document.getElementById('nav-search');
+  const q = (qEl ? qEl.value : '').trim().toLowerCase();
+  let extra = '';
+  if (activeMode === 'book' && (!q || '前言preface'.includes(q))) {
+    extra = `<div class="part"><div class="part-title">卷首 · 原书序言</div>
+      <button class="ch-item ${activeChapter === 'preface' ? 'active' : ''}" onclick="navigate('book','preface')">
+        <span>📜 前言（第11版序）</span><span class="ch-badge">原文</span>
+      </button></div>`;
+  }
+  const body = SYLLABUS.map(group => {
+    const filtered = group.chapters.filter(ch => !q || ch.title.toLowerCase().includes(q) || ch.summary.toLowerCase().includes(q) || ch.id.includes(q));
+    if (!filtered.length) return '';
+    const items = filtered.map(ch => {
+      const mod = window.LAB_CHAPTERS[ch.id];
+      const isAct = activeMode !== 'plan' && activeChapter === ch.id;
+      const badgeTxt = activeMode === 'lab' ? (mod && mod.badge || '实验') : (activeMode === 'note' ? '笔记' : (activeMode === 'book' ? '原文' : ch.stars));
+      const targetMode = activeMode === 'plan' ? 'note' : activeMode;
+      return `<button class="ch-item ${isAct ? 'active' : ''}" onclick="navigate('${targetMode}','${ch.id}')"><span>${ch.title}</span><span class="ch-badge">${badgeTxt}</span></button>`;
+    }).join('');
+    return `<div class="part"><div class="part-title">${group.part}</div>${items}</div>`;
+  }).join('');
+  document.getElementById('nav-root').innerHTML = extra + body;
+}
+
+function updatePager() {
+  const pager = document.getElementById('pager');
+  if (activeMode === 'plan') { pager.classList.add('hidden'); return; }
+  pager.classList.remove('hidden');
+  const seq = activeMode === 'book'
+    ? [{ id: 'preface', title: '前言（第11版序）' }, ...ALL_CHAPTERS]
+    : ALL_CHAPTERS;
+  const idx = seq.findIndex(c => c.id === activeChapter);
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  if (idx > 0) {
+    prevBtn.disabled = false;
+    prevBtn.textContent = '← ' + seq[idx - 1].title;
+  } else {
+    prevBtn.disabled = true;
+    prevBtn.textContent = '← 已是开篇';
+  }
+  if (idx >= 0 && idx < seq.length - 1) {
+    nextBtn.disabled = false;
+    nextBtn.textContent = seq[idx + 1].title + ' →';
+  } else {
+    nextBtn.disabled = true;
+    nextBtn.textContent = '已是最后一章 →';
+  }
+}
+
+function stepChapter(delta) {
+  const seq = activeMode === 'book'
+    ? [{ id: 'preface' }, ...ALL_CHAPTERS]
+    : ALL_CHAPTERS;
+  const idx = seq.findIndex(c => c.id === activeChapter);
+  const next = seq[idx + delta];
+  if (next) {
+    navigate(activeMode, next.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function cleanupLab() {
+  if (activeMode === 'lab' && window.LAB_CHAPTERS[activeChapter] && window.LAB_CHAPTERS[activeChapter].cleanup) {
+    window.LAB_CHAPTERS[activeChapter].cleanup();
+  }
+}
+
+function switchMode(mode) {
+  closeModeMenu();
+  const ch = (mode !== 'book' && activeChapter === 'preface') ? 'ch01' : activeChapter;
+  navigate(mode, ch);
+}
+
+async function navigate(mode, chId, skipHash) {
+  if (!MODES[mode]) mode = 'lab';
+  if (mode !== 'plan') {
+    if (mode === 'book' && chId === 'preface') {
+      // valid
+    } else if (!CHAPTER_MAP[chId]) {
+      chId = 'ch01';
+    }
+  }
+  cleanupLab();
+  activeMode = mode;
+  if (mode !== 'plan') activeChapter = chId;
+  const myToken = ++renderToken;
+
+  try {
+    localStorage.setItem('hull_space_mode', activeMode);
+    if (activeChapter !== 'preface') localStorage.setItem('hull_space_ch', activeChapter);
+  } catch (_) {}
+
+  const targetHash = mode === 'plan' ? '#plan' : `#${mode}/${activeChapter}`;
+  if (!skipHash && location.hash !== targetHash) {
+    try { history.replaceState(null, '', targetHash); } catch (_) {}
+  }
+
+  toggleDrawer(false);
+  updateModeUI();
+  renderNav();
+  updatePager();
+
+  const stage = document.getElementById('stage');
+  const chMeta = CHAPTER_MAP[activeChapter];
+
+  if (mode === 'lab') {
+    const mod = window.LAB_CHAPTERS[activeChapter];
+    if (!mod) return;
+    stage.innerHTML = mod.html;
+    document.getElementById('top-sub').textContent = `交互实验 · ${mod.shortTitle || chMeta.title}`;
+    stage.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        stage.querySelectorAll('.tab,.pane').forEach(x => x.classList.remove('on'));
+        btn.classList.add('on');
+        document.getElementById(btn.dataset.t).classList.add('on');
+        if (mod.onResize) mod.onResize();
+      };
+    });
+    mod.init();
+    syncRanges(stage);
+    return;
+  }
+
+  if (mode === 'plan') {
+    document.getElementById('top-sub').textContent = '学习路线 · 全书 6 阶段 37 章全景总览';
+    renderPlanView(stage);
+    return;
+  }
+
+  if (mode === 'note') {
+    document.getElementById('top-sub').textContent = `精讲笔记 · ${chMeta.title}`;
+    stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在加载 ${chMeta.title} 精讲笔记…</div></div></div>`;
+    try {
+      const md = await loadNoteText(activeChapter);
+      if (myToken !== renderToken) return;
+      renderNoteContent(stage, chMeta, md);
+    } catch (e) {
+      if (myToken !== renderToken) return;
+      stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">加载笔记失败：${e.message}</div></div></div>`;
+    }
+    return;
+  }
+
+  if (mode === 'book') {
+    const isPre = activeChapter === 'preface';
+    const title = isPre ? '前言（第11版序）' : chMeta.title;
+    document.getElementById('top-sub').textContent = `原书精读 · ${title}`;
+    stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在加载 ${title} 原书正文…</div></div></div>`;
+    try {
+      const rawHtml = await loadBookHtml(activeChapter);
+      if (myToken !== renderToken) return;
+      renderBookContent(stage, title, isPre, rawHtml);
+    } catch (e) {
+      if (myToken !== renderToken) return;
+      stage.innerHTML = `<div class="doc-shell"><div class="doc-card"><div class="loading-box">加载原书失败：${e.message}</div></div></div>`;
+    }
+  }
+}
+
+function renderNoteContent(stage, chMeta, md) {
+  // Rewrite external/local chapter links in notes to stay in-app
+  const cleanMd = md
+    .replace(/https:\/\/yuanuite\.github\.io\/digital-library\/books\/options-futures-derivatives\/(ch\d{2})\.html/g, '#book/$1')
+    .replace(/https:\/\/charlestian\.github\.io\/hull-derivatives(?:-lab)?\/#?(ch\d{2})?/g, (_, c) => c ? `#lab/${c}` : `#lab/${chMeta.id}`);
+  stage.innerHTML = `
+    <div class="doc-shell">
+      <div class="doc-bar">
+        <div class="doc-bar-left">
+          <span class="doc-tag note">📝 精讲笔记</span>
+          <span class="doc-tag">${chMeta.title}</span>
+        </div>
+        <div class="doc-actions">
+          <button class="mini-btn" onclick="navigate('book','${chMeta.id}')">📖 读本章原书</button>
+          <button class="mini-btn lab" onclick="navigate('lab','${chMeta.id}')">🧪 做本章交互实验</button>
+        </div>
+      </div>
+      <article class="doc-card" id="doc-article" data-md="1"></article>
+    </div>`;
+  const art = document.getElementById('doc-article');
+  art.__rawMd = cleanMd;
+  art.innerHTML = renderMarkdownSafe(cleanMd);
+  enhanceDocTables(art);
+  renderMath(art);
+}
+
+function renderBookContent(stage, title, isPre, rawHtml) {
+  const quickBtns = isPre
+    ? `<button class="mini-btn lab" onclick="navigate('book','ch01')">从第1章开始读 →</button>`
+    : `<button class="mini-btn" onclick="navigate('note','${activeChapter}')">📝 看本章精讲笔记</button>
+       <button class="mini-btn lab" onclick="navigate('lab','${activeChapter}')">🧪 做本章交互实验</button>`;
+  stage.innerHTML = `
+    <div class="doc-shell">
+      <div class="doc-bar">
+        <div class="doc-bar-left">
+          <span class="doc-tag book">📖 原书精读 · Hull 第11版</span>
+          <span class="doc-tag">${title}</span>
+        </div>
+        <div class="doc-actions">${quickBtns}</div>
+      </div>
+      <div id="book-toc-slot"></div>
+      <article class="doc-card" id="doc-article">${rawHtml}</article>
+    </div>`;
+  const art = document.getElementById('doc-article');
+  enhanceDocTables(art);
+
+  // Build collapsible in-chapter section TOC
+  const hs = [...art.querySelectorAll('h2')];
+  if (hs.length >= 2) {
+    const links = hs.map((h, i) => {
+      if (!h.id) h.id = `sec-${i}`;
+      const label = h.textContent.trim();
+      return `<a href="javascript:void(0)" onclick="document.getElementById('${h.id}').scrollIntoView({behavior:'smooth',block:'start'})">${label}</a>`;
+    }).join('');
+    document.getElementById('book-toc-slot').innerHTML = `
+      <details class="book-toc">
+        <summary><span>📑 本章小节快速跳转（共 ${hs.length} 节）</span><span>展开 ▾</span></summary>
+        <div class="book-toc-list">${links}</div>
+      </details>`;
+  }
+  renderMath(art);
+}
+
+function renderPlanView(stage) {
+  const totalExp = ALL_CHAPTERS.reduce((acc, c) => {
+    const m = window.LAB_CHAPTERS[c.id];
+    const n = m ? (m.html.match(/class="tab(?:\s+on)?"/g) || []).length : 0;
+    return acc + n;
+  }, 0);
+
+  const phasesHtml = SYLLABUS.map(group => {
+    const rows = group.chapters.map(ch => {
+      const m = window.LAB_CHAPTERS[ch.id];
+      const badge = m && m.badge ? m.badge : '实验';
+      return `<div class="plan-row">
+        <div class="plan-info">
+          <div class="plan-title">✅ ${ch.title} <span class="plan-stars">${ch.stars}</span></div>
+          <div class="plan-sub">${ch.summary}</div>
+        </div>
+        <div class="plan-btns">
+          <button class="mini-btn" onclick="navigate('book','${ch.id}')">📖 原文</button>
+          <button class="mini-btn" onclick="navigate('note','${ch.id}')">📝 笔记</button>
+          <button class="mini-btn lab" onclick="navigate('lab','${ch.id}')">🧪 ${badge}</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<section class="phase-card">
+      <div class="phase-hd"><h3>${group.part}</h3><span>${group.chapters.length} / ${group.chapters.length} 章已完结</span></div>
+      ${rows}
+    </section>`;
+  }).join('');
+
+  stage.innerHTML = `
+    <div class="plan-hero">
+      <h2>《期权、期货及其他衍生产品》（第11版）全书学习路线</h2>
+      <p>直觉先于公式 · 含 3 个零门槛数学补给站 · 任意章节支持在「原书精读 / 精讲笔记 / 交互实验」间一键无缝切换</p>
+      <div class="plan-stats">
+        <div class="pstat"><div class="k">全书章节覆盖</div><div class="v">37 / 37</div></div>
+        <div class="pstat"><div class="k">交互可视化实验</div><div class="v">${totalExp} 个</div></div>
+        <div class="pstat"><div class="k">中文精讲笔记</div><div class="v">37 篇</div></div>
+        <div class="pstat"><div class="k">本地化原书全本</div><div class="v">38 篇 · 233图</div></div>
+      </div>
+    </div>
+    ${phasesHtml}
+    <div class="card" style="text-align:center">
+      <button class="pill-btn" onclick="navigate('book','preface')">📜 阅读第11版原书前言</button>
+      <button class="pill-btn primary" style="margin-left:8px" onclick="toggleRawPlan()">📄 查看原始学习计划文档</button>
+      <div id="raw-plan-box" style="display:none;text-align:left;margin-top:14px"></div>
+    </div>`;
+}
+
+async function toggleRawPlan() {
+  const box = document.getElementById('raw-plan-box');
+  if (!box) return;
+  if (box.style.display === 'block') { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="loading-box">加载中…</div>';
+  try {
+    const md = await loadNoteText('study_plan');
+    const clean = md
+      .replace(/notes\/(ch\d{2})_[^)]+\.md/g, '#note/$1')
+      .replace(/https:\/\/charlestian\.github\.io\/hull-derivatives(?:-lab)?\/#(ch\d{2})/g, '#lab/$1');
+    box.innerHTML = `<div class="doc-card" style="box-shadow:none">${renderMarkdownSafe(clean)}</div>`;
+    enhanceDocTables(box);
+    renderMath(box);
+  } catch (e) {
+    box.innerHTML = `<div class="loading-box">加载失败：${e.message}</div>`;
+  }
+}
+
+// Re-render math / markdown once deferred CDN scripts finish loading
+window.__onMarkedReady = function() {
+  const art = document.getElementById('doc-article');
+  if (art && art.__rawMd) {
+    art.innerHTML = renderMarkdownSafe(art.__rawMd);
+    enhanceDocTables(art);
+    renderMath(art);
+  }
+};
+window.__onKatexReady = function() {
+  const art = document.getElementById('doc-article');
+  if (art) renderMath(art);
+  const raw = document.getElementById('raw-plan-box');
+  if (raw && raw.style.display === 'block') renderMath(raw);
+};
+
+function parseRoute(hashStr) {
+  const clean = (hashStr || '').replace(/^#/, '').trim();
+  if (!clean) return null;
+  if (clean === 'plan') return { mode: 'plan', ch: activeChapter };
+  if (/^ch\d{2}$/.test(clean) && CHAPTER_MAP[clean]) return { mode: 'lab', ch: clean };
+  const parts = clean.split('/');
+  if (parts.length === 2 && MODES[parts[0]]) {
+    const ch = (parts[0] === 'book' && parts[1] === 'preface') ? 'preface' : (CHAPTER_MAP[parts[1]] ? parts[1] : 'ch01');
+    return { mode: parts[0], ch };
+  }
+  return null;
+}
+
+window.addEventListener('hashchange', () => {
+  const r = parseRoute(location.hash);
+  if (r && (r.mode !== activeMode || (r.mode !== 'plan' && r.ch !== activeChapter))) {
+    navigate(r.mode, r.ch, true);
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (activeMode === 'lab') {
+    const mod = window.LAB_CHAPTERS[activeChapter];
+    if (mod && mod.onResize) mod.onResize();
+  }
+});
+
+// Boot route
+const initRoute = parseRoute(location.hash);
+let savedMode = '', savedCh = '';
+try {
+  savedMode = localStorage.getItem('hull_space_mode') || '';
+  savedCh = localStorage.getItem('hull_space_ch') || '';
+} catch (_) {}
+if (initRoute) {
+  navigate(initRoute.mode, initRoute.ch, true);
+} else {
+  navigate(MODES[savedMode] ? savedMode : 'lab', CHAPTER_MAP[savedCh] ? savedCh : 'ch01', true);
+}
+</script>
+</body>
+</html>
