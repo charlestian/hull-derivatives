@@ -38,7 +38,6 @@ button{font:inherit}
 #side{flex:none;width:296px;background:var(--navy);color:#dbe5f2;display:flex;flex-direction:column;z-index:70}
 .side-hd{padding:16px 16px 10px}
 .side-hd .k{font-family:var(--serif);font-weight:700;font-size:16px;color:#fff;letter-spacing:.01em}
-.side-hd .s{font-size:11.5px;color:#8fa5c2;margin-top:2px}
 .side-search{margin:10px 14px 6px;position:relative}
 .side-search input{width:100%;padding:10px 13px 10px 36px;border-radius:12px;border:1px solid var(--navy-line);
   background:var(--navy-2);color:#eaf1fa;font-size:13px;outline:none}
@@ -140,7 +139,7 @@ header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;al
 .sr .tag{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-tonal);color:var(--ink-2)}
 .sr mark,.doc-card mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 .search-hint{padding:18px 20px 22px;color:var(--muted);font-size:13px;line-height:1.7}
-.search-hint .qs{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.search-hint .qs{display:flex;flex-wrap:wrap;gap:7px}
 .search-hint .qs button{border:1px solid var(--outline);background:var(--surface);border-radius:999px;
   padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
 .search-hint .qs button:hover{background:var(--blue-soft);color:var(--blue-ink)}
@@ -165,7 +164,6 @@ header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;al
 .btn.plain{background:var(--surface);color:var(--ink-2);border-color:var(--outline)}
 .btn.plain:hover{color:var(--blue-ink);border-color:#b9cbe4}
 .btn.blue{background:var(--blue);color:#fff}
-.book-note{font-size:12.5px;color:var(--muted);margin:12px 4px 0;line-height:1.65}
 .sec-t{font-family:var(--serif);font-size:17px;font-weight:700;margin:26px 0 12px}
 .lab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .lab-card{display:flex;gap:11px;align-items:center;text-align:left;border:1px solid var(--outline);
@@ -427,15 +425,6 @@ input[type=range]::-moz-range-thumb{
   padding:20px 22px;margin-bottom:16px;
 }
 .plan-hero h2{margin:0 0 6px;font-size:21px;font-weight:700}
-.plan-hero p{margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
-.plan-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media(max-width:700px){.plan-stats{grid-template-columns:repeat(2,1fr)}}
-.pstat{
-  background:rgba(255,255,255,.86);border:1px solid rgba(221,227,234,.9);
-  border-radius:14px;padding:11px 13px;
-}
-.pstat .k{font-size:11.5px;color:var(--muted)}
-.pstat .v{font-size:20px;font-weight:800;color:var(--blue-ink);margin-top:2px}
 .phase-card{
   background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-lg);
   padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
@@ -477,12 +466,8 @@ input[type=range]::-moz-range-thumb{
 .doc-card h2::before{content:"";display:block;width:30px;height:3px;border-radius:2px;background:var(--gold);margin-bottom:8px}
 .doc-card blockquote{border-left-color:var(--gold)}
 .plan-hero{background:linear-gradient(140deg,var(--navy) 0%,#14305c 70%,#1a4076 100%);border:0;color:#e6eefa;
-  padding:26px 28px;box-shadow:var(--shadow-pop)}
-.plan-hero h2{font-family:var(--serif);color:#fff;font-size:23px;line-height:1.4}
-.plan-hero p{color:#b9cbe4}
-.pstat{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
-.pstat .k{color:#8fa5c2}
-.pstat .v{color:#fff;font-family:var(--serif)}
+  padding:20px 28px;box-shadow:var(--shadow-pop)}
+.plan-hero h2{font-family:var(--serif);color:#fff;font-size:23px;line-height:1.4;margin:0}
 .phase-jump{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .phase-jump button{border:1px solid var(--outline);background:var(--surface);border-radius:999px;padding:7px 13px;
   font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;box-shadow:var(--shadow)}
@@ -490,7 +475,6 @@ input[type=range]::-moz-range-thumb{
 .phase-card{scroll-margin-top:calc(var(--head-h) + 12px)}
 .phase-hd h3{font-family:var(--serif)}
 .mini-btn{min-height:34px;padding:6px 13px}
-.swipe-hint{display:none;text-align:center;font-size:11.5px;color:var(--muted);padding:2px 0 8px}
 
 /* ============ Phone ============ */
 @media (max-width:979px){
@@ -517,7 +501,6 @@ input[type=range]::-moz-range-thumb{
   #pager{padding:6px 13px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:9px}
   .pg{padding:11px 12px;gap:9px}
   .pg .tt{font-size:12.5px}
-  .swipe-hint{display:block}
   .book-hero{padding:24px 20px 20px}
   .book-hero h2{font-size:24px}
   .book-hero .big{font-size:140px;top:-24px}
@@ -630,7 +613,6 @@ html[data-theme="dark"] #c06-kctd,html[data-theme="dark"] #c19-m1{color:var(--in
   <div class="sheet-grab" aria-hidden="true"></div>
   <div class="side-hd">
     <div class="k">Hull 第 11 版</div>
-    <div class="s">6 大阶段 · 37 章 · 81 个实验</div>
   </div>
   <div class="side-search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -660,7 +642,6 @@ html[data-theme="dark"] #c06-kctd,html[data-theme="dark"] #c19-m1{color:var(--in
   </header>
   <div id="progress" aria-hidden="true"><i></i></div>
   <main class="stage-in" id="stage"></main>
-  <div class="swipe-hint" id="swipe-hint">左右滑动页面可切上一章 / 下一章（图表上滑动是调参数）</div>
   <nav id="pager" aria-label="章节翻页"></nav>
 </div>
 
@@ -1098,7 +1079,7 @@ function syncChrome() {
   var modeName = MODES.filter(function (m) { return m.id === mode; })[0].name;
   if (mode === "plan") {
     $("crumb-t").textContent = "学习路线";
-    $("crumb-s").textContent = "6 大阶段 · 37 章全景 · 任意章节一键进原文 / 笔记 / 实验";
+    $("crumb-s").textContent = "";
     $("pick-no").textContent = num(chapter === "preface" ? "ch01" : chapter);
     $("pick-nm").textContent = ch ? shortName(ch) : "选章节";
   } else if (chapter === "preface") {
@@ -1118,8 +1099,8 @@ function syncChrome() {
 }
 function renderPager(s, i) {
   var p = $("pager");
-  if (mode === "plan") { p.className = "hidden"; p.innerHTML = ""; $("swipe-hint").style.display = "none"; return; }
-  p.className = ""; $("swipe-hint").style.display = "";
+  if (mode === "plan") { p.className = "hidden"; p.innerHTML = ""; return; }
+  p.className = "";
   function card(c, dir) {
     if (!c) return '<button class="pg ' + dir + '" disabled><span class="arr">' + (dir === "next" ? "→" : "←") +
       '</span><span class="tx"><span class="lb">' + (dir === "next" ? "已是最后一章" : "已是第一章") + "</span></span></button>";
@@ -1166,7 +1147,7 @@ function renderNav() {
           '<span class="nm">' + esc(shortName(c)) + '</span><span class="bg">' + esc(badge) + "</span></button>";
       }).join("") + "</div></div>";
   });
-  if (!any && q) html += '<div class="nav-empty">没有匹配的章节<br>试试顶部搜索查笔记全文</div>';
+  if (!any && q) html += '<div class="nav-empty">没有匹配的章节</div>';
   $("nav-root").innerHTML = html;
   $("nav-root").querySelectorAll("[data-ch]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -1282,7 +1263,7 @@ function renderBook(stage, id) {
     '<div class="ph">' + esc(isPre ? "Hull《期权、期货及其他衍生产品》第 11 版" : phaseOf(id).part) + "</div>" +
     "<h2>" + esc(title) + "</h2>" +
     "<p>" + esc(isPre ? "第 11 版前言：全书结构、这一版的增补与作者给读者的路线建议。" : ch.summary) + "</p>" +
-    (isPre ? "" : '<div class="stars">数理强度 <b>' + esc(ch.stars) + "</b>　·　本章 " + labs.length + " 个交互实验 · 1 篇精讲笔记</div>") +
+    (isPre ? "" : '<div class="stars">数理强度 <b>' + esc(ch.stars) + "</b></div>") +
     '<div class="book-acts">' +
     '<a class="btn gold" id="btn-book-origin" data-book-id="' + id + '" href="' + bookHref(id) + '" target="_blank" rel="noopener">在原书阅读器读本章原文 ↗</a>' +
     (isPre
@@ -1290,9 +1271,8 @@ function renderBook(stage, id) {
       : '<button class="btn ghost" type="button" data-go="note/' + id + '">精讲笔记</button>' +
         '<button class="btn ghost" type="button" data-go="lab/' + id + '">交互实验</button>') +
     "</div></section>" +
-    '<p class="book-note">原书正文与 233 张原图是 Hull 第 11 版的整本书内容，只存在 GitHub 仓库的 book/ 里、没有复制进 Muse 空间，点上面的按钮去原书阅读器读对应章节；学习路线、37 篇笔记和 81 个实验在本页内完整可用。</p>' +
     (labs.length
-      ? '<h3 class="sec-t">读完顺手验证：本章实验</h3><div class="lab-list">' +
+      ? '<h3 class="sec-t">本章实验</h3><div class="lab-list">' +
         labs.map(function (t, i) {
           return '<button class="lab-card" type="button" data-tab="' + i + '"><span class="n">' + (i + 1) +
             '</span><span class="t">' + esc(t.replace(/^[①-⑩]\s*/, "")) + "</span></button>";
@@ -1312,16 +1292,8 @@ function renderBook(stage, id) {
 }
 
 function renderPlan(stage) {
-  var total = ALL_CHAPTERS.reduce(function (a, c) { return a + ((LAB_META[c.id] || {}).tabs || []).length; }, 0);
   stage.innerHTML =
-    '<div class="plan-hero"><h2>全书学习路线</h2>' +
-    "<p>直觉先于公式 · 含 3 个零门槛数学补给站（第 3 / 4 / 13 章）· 任意章节在原文、笔记、实验之间一键切换，章节不丢</p>" +
-    '<div class="plan-stats">' +
-    '<div class="pstat"><div class="k">章节覆盖</div><div class="v">37 / 37</div></div>' +
-    '<div class="pstat"><div class="k">交互实验</div><div class="v">' + total + " 个</div></div>" +
-    '<div class="pstat"><div class="k">精讲笔记</div><div class="v">37 篇</div></div>' +
-    '<div class="pstat"><div class="k">学习阶段</div><div class="v">6 大阶段</div></div>' +
-    "</div></div>" +
+    '<div class="plan-hero"><h2>全书学习路线</h2></div>' +
     '<div class="phase-jump">' + SYLLABUS.map(function (g, i) {
       return '<button type="button" data-jump="phase-' + i + '">' + esc(g.part.split("·")[0].trim()) + "</button>";
     }).join("") + "</div>" +
@@ -1421,7 +1393,7 @@ function snippet(text, q) {
 }
 function searchIdle() {
   var qs = ["便利收益率", "BSM", "风险中性", "希腊值", "CDS", "GARCH", "Hull-White", "实物期权"];
-  $("search-results").innerHTML = '<div class="search-hint">一次搜三处：37 章目录、37 篇笔记全文、81 个实验名。点笔记结果会直接跳到命中处并高亮。' +
+  $("search-results").innerHTML = '<div class="search-hint">' +
     '<div class="qs">' + qs.map(function (q) { return '<button type="button" data-q="' + q + '">' + q + "</button>"; }).join("") + "</div></div>";
   $("search-results").querySelectorAll("[data-q]").forEach(function (b) {
     b.addEventListener("click", function () { $("global-search").value = b.getAttribute("data-q"); runSearch(); });
@@ -1469,7 +1441,7 @@ function runSearch() {
     loadNotes().then(function () { if (($("global-search").value || "").trim() === q) runSearch(); });
   }
   $("search-results").innerHTML = html ||
-    '<div class="search-hint">没搜到「' + esc(q) + "」。换个说法试试，比如英文缩写 BSM、CDS、VaR，或章节号 ch15。</div>";
+    '<div class="search-hint">没搜到「' + esc(q) + "」。</div>";
   $("search-results").querySelectorAll("[data-r]").forEach(function (b) {
     b.addEventListener("click", function () {
       var p = b.getAttribute("data-r").split("/");

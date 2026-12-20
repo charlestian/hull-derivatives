@@ -26,7 +26,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 - **GitHub 仓库** `charlestian/hull-derivatives`（本仓库，默认分支 `main`，GitHub Pages 在线）——内容的源头，`book/`、`content/notes/` 等只在这里。
 - **Muse 空间**「Hull Derivatives」（slug `hull-derivatives`，静态页）——只托管 `index.html` 和 `assets/`，所以空间里的内容路径是 `assets/chapters/`、`assets/content/notes_bundle.js`。
 
-历史与现状：项目先在本仓库建成；2026-12-20 复制进 Muse 空间并在空间里重做了交互（新导航、全局搜索、夜间主题、锁缩放），同日把空间的新版 `index.html` 同步回本仓库，并把仓库原版阅读器原样保留为 `classic.html`（见下）。同步时已用 Git blob SHA 逐一核对：`chapters/` 37 个文件和 `content/notes_bundle.js` 两边字节一致，空间没有改过实验与笔记内容，所以那次同步只动了 `index.html`、新增 `classic.html` 和本文件。
+历史与现状：项目先在本仓库建成；2026-12-20 复制进 Muse 空间并在空间里重做了交互（新导航、全局搜索、夜间主题、锁缩放），同日把空间的新版 `index.html` 同步回本仓库，并把仓库原版阅读器原样保留为 `classic.html`（见下）。同步时已用 Git blob SHA 逐一核对：`chapters/` 37 个文件和 `content/notes_bundle.js` 两边字节一致，空间没有改过实验与笔记内容，所以那次同步只动了 `index.html`、新增 `classic.html` 和本文件。同日晚间又在空间里清理了一轮界面文案（见下面「界面文案」），清理后的 `index.html` 已再次同步回本仓库；这次同样只动 `index.html` 和本文件，实验与笔记未变。
 
 **同步规则（以后照此办）：**
 
@@ -52,6 +52,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 - **夜间主题**：顶栏月亮/太阳一键切换，`html[data-theme="dark"]`，深蓝底 + 金色高亮；首次打开跟系统 `prefers-color-scheme`（`<head>` 里那行内联脚本，防闪白，不要挪走）。切换不丢章节、滚动位置和实验参数。
   - 81 个实验的 Canvas 配色是写死在 `chapters/*.js` 里的浅色值，深色靠 `index.html` 里的颜色映射层（劫持 `CanvasRenderingContext2D` 的 `fillStyle` / `strokeStyle` 和渐变的 `addColorStop`，浅色模式原样放行），实验 HTML 里的内联色靠 `html[data-theme="dark"] [style="…"]` 一组覆盖。**新增实验时尽量复用现有色板**（蓝 `#1a73e8`、绿 `#137333`、红 `#c5221f`、橙 `#e37400`/`#f29900`、紫 `#7627bb`、灰阶那几档）；用了新颜色，就往映射表和内联色覆盖里各补一条，并在深色下实际看一眼。
 - **页面锁缩放**（用户明确要求）：viewport `user-scalable=no` 加脚本拦双指捏合、`gesturestart`、双击、Ctrl/⌘+滚轮和 Ctrl/⌘+`+`/`-`/`0`。桌面浏览器菜单和系统层面的缩放拦不住，不用管。
+- **界面文案**（2026-12-20 用户要求清理，后续不要加回）：页面上只留内容本身和必要的控件标签，不写解释页面自己的话。已删掉的包括：原书卡片下说明正文存放在哪、空间里有什么的那段话（`.book-note`）；学习路线页首的介绍句和四张统计卡（`.plan-stats` / `.pstat`，页首只剩标题）；侧栏「6 大阶段 · 37 章 · 81 个实验」副标题；学习路线顶栏的副标题；手机底部「左右滑动可切章」提示（`#swipe-hint`，手势本身保留）；搜索浮层里的功能说明（只留快捷词按钮）；原书卡片数理强度后面附带的实验/笔记计数（只留数理强度）。空状态也压到最短（「没有匹配的章节」「没搜到「X」。」）。新增界面时同理：不加统计卡、功能介绍、操作提示、数据存放或实现方式的说明；这类信息写进本文件，不进页面。
 
 ## 改代码时不要破坏的事项
 
@@ -63,6 +64,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 6. **零构建**：不要引入框架、打包器或构建步骤；内容懒加载保持经典 `<script>` 注入（`file://` 下 `fetch` 会被 CORS 拦，这正是 bundle 和 `book/js/` 存在的原因）。
 7. **手机端**：不许横向溢出（宽表格在 `.table-scroll` 里滚，页面本身不滚）；底部模块栏要留安全区（`env(safe-area-inset-bottom)` 与 `--bottom-padding` 取大值）。
 8. **数字与公式**：实验里的定价公式、例题数字改之前先核对原书对应节；拿不准就标注或不改，不要凭印象改金融公式。
+9. **别把说明文案加回来**：见上面「界面文案」。审计或「补全信息」类建议也不要据此恢复统计卡、功能说明或操作提示，这是用户点名删的。
 
 ## 文件清单
 
