@@ -989,11 +989,11 @@ function enhanceDocTables(container) {
 var ORIGIN = "https://charlestian.github.io/hull-derivatives/";
 /* 同一份 index.html 两处运行（见仓库 AGENT.md）：
    - GitHub Pages / 本地克隆（仓库布局）：chapters/、content/、classic.html 都在根目录，用相对路径；
-   - Muse 空间（只托管 index.html + assets/）：内容在 assets/ 下，原书阅读器去 Pages。 */
+   - 自包含托管（index.html + assets/）：内容在 assets/ 下，原书阅读器去 Pages。 */
 var REPO_LAYOUT = location.protocol === "file:" || /(^|\.)github\.io$/.test(location.hostname);
 var CONTENT_BASE = REPO_LAYOUT ? "" : "assets/";
 var BOOK_BASE = REPO_LAYOUT ? "" : ORIGIN;
-/* 原书阅读器：仓库布局下就是同目录 classic.html；空间里先指向 Pages 现行首页的
+/* 原书阅读器：仓库布局下就是同目录 classic.html；非仓库布局下先指向 Pages 现行首页的
    #book/ 路由，探测到 classic.html 已上线（新版同步到仓库之后）就自动改指它，
    免得新版首页上线后原文按钮跳回卡片页打转。探测失败就保持原链接。 */
 var classicReady = REPO_LAYOUT;
@@ -1036,7 +1036,7 @@ function seq() {
     : ALL_CHAPTERS;
 }
 
-/* ---------- lazy loaders（空间在 assets/ 下，仓库在根目录，见 CONTENT_BASE） ---------- */
+/* ---------- lazy loaders（自包含托管在 assets/ 下，仓库在根目录，见 CONTENT_BASE） ---------- */
 var scriptCache = {};
 function loadScript(src) {
   if (scriptCache[src]) return scriptCache[src];

@@ -17,13 +17,13 @@
 
 ## 项目简介
 
-**`hull-derivatives`** 是围绕金融衍生品“华尔街圣经”——John C. Hull 所著 ***Options, Futures, and Other Derivatives*（第 11 版）** 打造的一站式交互学习空间。
+**`hull-derivatives`** 是围绕金融衍生品“华尔街圣经”——John C. Hull 所著 ***Options, Futures, and Other Derivatives*（第 11 版）** 打造的一站式交互学习平台。
 
 项目秉持 **“直觉先于公式、交互验证直觉”** 的设计理念，将原书全 37 章内容整合为四个无缝联动的模块。纯静态、零构建：没有框架、没有打包器、没有后端，`index.html` 加几个内容目录就能跑，本地双击也能打开（内容走经典 `<script>` 懒加载，无 `file://` CORS 报错）。
 
 🌐 **在线访问地址**：**https://charlestian.github.io/hull-derivatives/**
 
-同一份 `index.html` 也运行在 Muse 空间「Hull Derivatives」里，两边字节一致、靠开头几行自适应内容路径；维护约定与同步规则见 [`AGENT.md`](./AGENT.md)。
+维护约定与同步规则见 [`AGENT.md`](./AGENT.md)。
 
 ---
 
@@ -70,7 +70,7 @@
 
 ```text
 hull-derivatives/
-├── index.html                  # 新版主页面（与 Muse 空间同一份）：导航、四模块、全局搜索、夜间主题、锁缩放、共享绘图函数
+├── index.html                  # 新版主页面：导航、四模块、全局搜索、夜间主题、锁缩放、共享绘图函数
 ├── classic.html                # 2026-12-20 之前的原版阅读器，book/ 正文的渲染器
 ├── AGENT.md                    # 维护约定：同步规则、交互与主题约定、改代码不要破坏的事项
 ├── assets/
