@@ -194,9 +194,6 @@ body > [data-glass-skip]{pointer-events:auto!important}
 .btn.gold:hover{background:#0066d6}
 .btn.ghost{background:var(--glass-strong);color:var(--ink);border-color:var(--glass-edge)}
 .btn.ghost:hover{background:var(--blue-soft);color:var(--blue)}
-.btn.plain{background:var(--surface);color:var(--ink-2);border-color:var(--outline)}
-.btn.plain:hover{color:var(--blue);border-color:var(--blue)}
-.btn.blue{background:var(--blue);color:#fff}
 .sec-t{font-size:17px;font-weight:700;margin:26px 0 12px;letter-spacing:-.01em}
 .lab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .lab-card{display:flex;gap:11px;align-items:center;text-align:left;border:1px solid var(--outline);
@@ -209,13 +206,9 @@ body > [data-glass-skip]{pointer-events:auto!important}
 .lab-card .t{font-size:14px;font-weight:600;line-height:1.4}
 
 /* ============ Note TOC ============ */
-.toc{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-card);padding:0 16px;margin-bottom:14px}
-.toc summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
-.toc summary::-webkit-details-marker{display:none}
-.toc summary .car{flex:none;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s var(--ease)}
-.toc[open] summary .car{transform:rotate(180deg)}
-.toc-list{display:flex;flex-direction:column;max-height:min(44vh,360px);overflow-y:auto;padding:0 0 6px;border-top:1px solid var(--outline)}
+.toc{background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-card);padding:4px 16px;margin-bottom:14px}
+.toc[hidden]{display:none}
+.toc-list{display:flex;flex-direction:column;max-height:min(44vh,360px);overflow-y:auto;padding:0}
 .toc-list button{width:100%;font-size:13px;padding:10px 0;border-radius:0;background:transparent;border:0;
   border-bottom:1px solid var(--outline);color:var(--ink-2);cursor:pointer;font-weight:500;text-align:left}
 .toc-list button:last-child{border-bottom:0}
@@ -378,25 +371,23 @@ input[type=range]::-moz-range-thumb{
 /* ===== Document Reader (精讲笔记 & 原书精读) ===== */
 .doc-shell{max-width:860px;margin:0 auto}
 .doc-bar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;
   margin-bottom:12px;
 }
-.doc-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.doc-tag{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;
-  background:var(--blue-soft);color:var(--blue-ink);
-}
-.doc-tag.note{background:var(--surface-tonal);color:var(--ink-2)}
-.doc-actions{display:flex;flex-wrap:wrap;gap:6px}
+.doc-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.note-title{font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.doc-actions{display:flex;flex-wrap:nowrap;gap:6px;flex:none}
+.doc-actions .mini-btn{flex:none;white-space:nowrap}
+#note-toc-toggle[aria-expanded="true"]{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
 .doc-card{
   background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-card);
-  padding:28px 30px;
+  padding:18px 30px 28px;
   font-size:15px;line-height:1.78;color:var(--ink);
   overflow-wrap:anywhere;
 }
+.doc-card > :first-child{margin-top:0}
 @media(max-width:700px){
-  .doc-card{padding:20px 18px;font-size:15px;line-height:1.75}
+  .doc-card{padding:14px 18px 20px;font-size:15px;line-height:1.75}
 }
 .doc-card h1{
   font-size:24px;line-height:1.3;font-weight:700;margin:0 0 16px;padding-bottom:12px;
@@ -521,8 +512,8 @@ input[type=range]::-moz-range-thumb{
   .hbtn.search span,.hbtn.search kbd{display:none}
   .hbtn.search{width:36px;padding:0;margin-left:auto}
   header.bar{padding:0;gap:8px}
-  .stage-in{padding:14px 4px 6px}
-  #pager{padding:6px 4px 16px;gap:9px}
+  .stage-in{width:100%;max-width:100%;padding:14px 4px 6px}
+  #pager{width:100%;max-width:100%;padding:6px 4px 16px;gap:9px}
   .pg{padding:11px 12px;gap:9px}
   .pg .tt{font-size:12.5px}
   .book-hero{padding:22px 20px 20px}
@@ -545,6 +536,7 @@ input[type=range]::-moz-range-thumb{
   .tabs{top:calc(var(--head-h) + 6px);flex-wrap:wrap;width:fit-content;max-width:100%;overflow:visible;border-radius:22px}
   .tab{flex:0 1 auto;text-align:center;padding:9px 8px;font-size:12.5px}
   .pg .tt{white-space:normal;line-height:1.35}
+  .note-title{font-size:21px}
 }
 @media (max-width:560px){
   .metrics{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -585,7 +577,7 @@ html[data-theme="dark"] input[type=range]{background:#48484a}
 html[data-theme="dark"] input[type=range]::-webkit-slider-thumb{border-color:#000;box-shadow:0 1px 6px rgba(0,0,0,.6)}
 html[data-theme="dark"] input[type=range]::-moz-range-thumb{border-color:#000;box-shadow:0 1px 6px rgba(0,0,0,.6)}
 html[data-theme="dark"] .range-knob{border-color:#000;box-shadow:0 1px 6px rgba(0,0,0,.6)}
-html[data-theme="dark"] .btn.blue,html[data-theme="dark"] .chip.play,
+html[data-theme="dark"] .chip.play,
 html[data-theme="dark"] .step-badge{color:#fff}
 html[data-theme="dark"] .chip.play:hover,html[data-theme="dark"] .btn.gold:hover{background:#409CFF;color:#fff}
 html[data-theme="dark"] .mini-btn.lab:hover{background:rgba(10,132,255,.32)}
@@ -613,7 +605,7 @@ html[data-theme="dark"] #c06-kctd,html[data-theme="dark"] #c19-m1{color:var(--in
 @media (prefers-reduced-transparency:reduce){
   [data-glass-host][data-glass-ready]{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   [data-glass-host][data-glass-ready]>canvas{display:none!important}
-  .btn.gold[data-glass-host][data-glass-ready],.btn.blue[data-glass-host][data-glass-ready]{background:var(--blue)!important}
+  .btn.gold[data-glass-host][data-glass-ready]{background:var(--blue)!important}
 }
 @media (prefers-contrast:more){
   :root{--outline:rgba(60,60,67,.45)}
@@ -1311,9 +1303,10 @@ function renderNote(stage, ch, md) {
     .replace(/https:\/\/charlestian\.github\.io\/hull-derivatives(?:-lab)?\/#?(ch\d{2})?/g, function (_, c) { return c ? "#lab/" + c : "#lab/" + ch.id; });
   stage.innerHTML =
     '<div class="doc-shell"><div class="doc-bar"><div class="doc-bar-left">' +
-    '<span class="doc-tag note">精讲笔记</span><span class="doc-tag">' + esc(ch.title) + "</span></div>" +
-    '<div class="doc-actions"><a class="mini-btn" data-book-id="' + ch.id + '" href="' + bookHref(ch.id) + '">读本章原书</a>' +
-    '<button class="mini-btn lab" type="button" data-nav="lab">做本章实验（' + esc((LAB_META[ch.id] || {}).badge || "") + "）</button></div></div>" +
+    '<h1 class="note-title" id="note-title"></h1></div>' +
+    '<div class="doc-actions"><button class="mini-btn" id="note-toc-toggle" type="button" aria-expanded="false" hidden>本章速跳</button>' +
+    '<a class="mini-btn" data-book-id="' + ch.id + '" href="' + bookHref(ch.id) + '">读原书</a>' +
+    '<button class="mini-btn" type="button" data-nav="lab">做实验</button></div></div>' +
     '<div id="toc-slot"></div><article class="doc-card" id="doc-article"></article></div>';
   stage.querySelectorAll("[data-nav]").forEach(function (b) {
     b.addEventListener("click", function () { navigate(b.getAttribute("data-nav"), ch.id); });
@@ -1321,9 +1314,17 @@ function renderNote(stage, ch, md) {
   var art = $("doc-article");
   art.__rawMd = clean;
   art.innerHTML = renderMarkdownSafe(clean);
+  prepareNoteArticle(art, ch.title);
+  if (pendingMark) { markAndScroll(art, pendingMark); pendingMark = null; }
+}
+function prepareNoteArticle(art, fallbackTitle) {
+  var h1 = art.querySelector("h1");
+  var titleEl = $("note-title");
+  if (titleEl) titleEl.textContent = String(h1 ? h1.textContent : fallbackTitle).replace(/\s*[（(]学习笔记[）)]\s*$/, "").trim();
+  if (h1) h1.remove();
+  while (art.firstElementChild && art.firstElementChild.tagName === "HR") art.firstElementChild.remove();
   finishDoc(art);
   buildToc(art);
-  if (pendingMark) { markAndScroll(art, pendingMark); pendingMark = null; }
 }
 function finishDoc(art) {
   enhanceDocTables(art);
@@ -1342,13 +1343,21 @@ function finishDoc(art) {
 function buildToc(art) {
   var hs = Array.prototype.slice.call(art.querySelectorAll("h2"));
   var slot = $("toc-slot");
-  if (!slot || hs.length < 2) return;
-  slot.innerHTML = '<details class="toc"' + (window.innerWidth > 979 ? " open" : "") + "><summary><span>本章速跳 · 共 " +
-    hs.length + ' 节</span><svg class="car" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="toc-list">' +
+  var toggle = $("note-toc-toggle");
+  if (!slot || !toggle || hs.length < 2) return;
+  toggle.hidden = false;
+  slot.innerHTML = '<div class="toc" id="note-toc-panel"><div class="toc-list">' +
     hs.map(function (h, i) {
       if (!h.id) h.id = "sec-" + i;
       return '<button type="button" data-sec="' + h.id + '">' + esc(h.textContent.trim()) + "</button>";
-    }).join("") + "</div></details>";
+    }).join("") + "</div></div>";
+  var panel = $("note-toc-panel");
+  var setOpen = function (open) {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  setOpen(window.innerWidth > 979);
+  toggle.addEventListener("click", function () { setOpen(panel.hidden); });
   slot.querySelectorAll("[data-sec]").forEach(function (b) {
     b.addEventListener("click", function () {
       var el = document.getElementById(b.getAttribute("data-sec"));
@@ -1428,11 +1437,7 @@ function renderPlan(stage) {
             '<button class="mini-btn lab" type="button" data-go="lab/' + c.id + '">' + esc((LAB_META[c.id] || {}).badge || "实验") + "</button>" +
             "</div></div>";
         }).join("") + "</section>";
-    }).join("") +
-    '<div class="card" style="display:flex;flex-wrap:wrap;gap:9px;justify-content:center">' +
-    '<a class="btn plain" data-book-id="preface" href="' + bookHref("preface") + '">第 11 版前言</a>' +
-    '<button class="btn blue" type="button" id="btn-raw-plan">原始学习计划文档</button>' +
-    '<div id="raw-plan-box" style="display:none;width:100%;text-align:left"></div></div>';
+    }).join("");
   stage.querySelectorAll("[data-go]").forEach(function (b) {
     b.addEventListener("click", function () {
       var p = b.getAttribute("data-go").split("/"); navigate(p[0], p[1]);
@@ -1442,18 +1447,6 @@ function renderPlan(stage) {
     b.addEventListener("click", function () {
       document.getElementById(b.getAttribute("data-jump")).scrollIntoView({ behavior: "smooth" });
     });
-  });
-  $("btn-raw-plan").addEventListener("click", function () {
-    var box = $("raw-plan-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.style.display = "block"; box.innerHTML = '<div class="loading-box">加载中…</div>';
-    loadNotes().then(function () {
-      var md = (window.NOTES_BUNDLE.study_plan || "")
-        .replace(/notes\/(ch\d{2})_[^)]+\.md/g, "#note/$1")
-        .replace(/https:\/\/charlestian\.github\.io\/hull-derivatives(?:-lab)?\/#(ch\d{2})/g, "#lab/$1");
-      box.innerHTML = '<div class="doc-card" style="box-shadow:none;border:0;padding:8px 4px">' + renderMarkdownSafe(md) + "</div>";
-      finishDoc(box);
-    }).catch(function () { box.innerHTML = '<div class="loading-box">学习计划文档没加载出来。</div>'; });
   });
 }
 
@@ -1718,11 +1711,14 @@ $("scroll").addEventListener("touchend", function (e) {
 
 window.__onMarkedReady = function () {
   var art = $("doc-article");
-  if (art && art.__rawMd) { art.innerHTML = renderMarkdownSafe(art.__rawMd); finishDoc(art); buildToc(art); }
+  if (art && art.__rawMd) {
+    var title = $("note-title");
+    art.innerHTML = renderMarkdownSafe(art.__rawMd);
+    prepareNoteArticle(art, title ? title.textContent : "");
+  }
 };
 window.__onKatexReady = function () {
   var art = $("doc-article"); if (art) renderMath(art);
-  var raw = $("raw-plan-box"); if (raw && raw.style.display === "block") renderMath(raw);
 };
 
 /* page zoom locked at the user's request; chart scrubbing, sliders,

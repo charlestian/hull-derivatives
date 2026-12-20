@@ -144,9 +144,10 @@ header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;al
 .doc-shell{max-width:860px;margin:0 auto}
 .doc-card{
   background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-card);
-  padding:28px 30px;
+  padding:18px 30px 28px;
   font-size:15px;line-height:1.78;color:var(--ink);overflow-wrap:anywhere;
 }
+.doc-card > :first-child{margin-top:0}
 .doc-card h1,.doc-card h2,.doc-card h3{scroll-margin-top:calc(var(--head-h) + 14px)}
 .doc-card h1{font-family:var(--serif);font-size:24px;line-height:1.3;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--outline)}
 .doc-card h2{font-family:var(--serif);font-size:19px;line-height:1.4;font-weight:600;margin:28px 0 10px;color:var(--ink);padding-left:0;border-left:0}
@@ -211,7 +212,7 @@ html[data-theme="dark"] #nav-root{scrollbar-color:rgba(255,255,255,.28) transpar
   .pg .tt{font-size:12.5px;white-space:normal;line-height:1.35}
 }
 @media (max-width:560px){
-  .doc-card{padding:20px 18px;font-size:15px;line-height:1.75}
+  .doc-card{padding:14px 18px 20px;font-size:15px;line-height:1.75}
   .doc-card table{min-width:0;font-size:12.5px}
   .doc-card th,.doc-card td{padding:7px 8px;white-space:normal}
 }
