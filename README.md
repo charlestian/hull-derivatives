@@ -72,7 +72,6 @@
 hull-derivatives/
 ├── index.html                  # 新版主页面：导航、四模块、全局搜索、夜间主题、锁缩放、共享绘图函数；无 hash 时默认原书精读
 ├── original.html               # 原书阅读器：只保留正文，风格与 index 一致，返回主页，左右滑切章
-├── classic.html                # 旧地址跳转到 original.html
 ├── AGENT.md                    # 维护约定：同步规则、交互与主题约定、改代码不要破坏的事项
 ├── assets/
 │   └── logo.svg                # 交易所风格衍生品矢量徽标

@@ -26,7 +26,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 - **GitHub 仓库** `charlestian/hull-derivatives`（本仓库，默认分支 `main`，GitHub Pages 在线）——内容的源头，`book/`、`content/notes/` 等只在这里。
 - **另一份运行副本**（静态页）——只托管 `index.html` 和 `assets/`，所以那边的内容路径是 `assets/chapters/`、`assets/content/notes_bundle.js`。
 
-历史与现状：项目先在本仓库建成；2026-12-20 复制出另一份运行副本并在那边重做了交互（新导航、全局搜索、夜间主题、锁缩放），同日把那边的新版 `index.html` 同步回本仓库。原书阅读器曾整页保留为 `classic.html`（四模块都在）。同日晚些时候按用户要求解除这层限制：阅读器改为 `original.html`，只渲染原书正文，视觉与 `index.html` 对齐，并带返回主页和左右滑切章。`classic.html` 只留一句跳转到 `original.html` 并带上原来的 hash，旧链接不会 404。实验与笔记内容没有改。
+历史与现状：项目先在本仓库建成；2026-12-20 复制出另一份运行副本并在那边重做了交互（新导航、全局搜索、夜间主题、锁缩放），同日把那边的新版 `index.html` 同步回本仓库。原书阅读器曾整页保留为 `classic.html`（四模块都在）。同日晚些时候按用户要求解除这层限制：阅读器改为 `original.html`，只渲染原书正文，视觉与 `index.html` 对齐，并带返回主页和左右滑切章。`classic.html` 已删除。实验与笔记内容没有改。
 
 **同步规则（以后照此办）：**
 
@@ -42,7 +42,7 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 
 - **不要把原书正文或原图复制进另一份运行副本**，也不要整本搬到任何新地方。那边的原书精读就是章节卡片 + 链接，这是刻意的现状，不是没做完；离线时那边原文打不开，其余三块照常。
 - `book/chXX.html`、`book/preface.html` 是**无样式片段**，不是独立页面：图片路径相对仓库根目录（`book/images/…`），靠阅读器注入渲染（另有 `book/js/` 的懒加载版给 `file://` 用）。不要把链接直接指到 `book/chXX.html`，会破图且无样式。
-- 原文入口是 **`original.html`**：只读原书（前言 + 37 章），没有学习路线、笔记和实验。样式跟 `index.html` 同一套（侧栏、顶栏、夜间主题、锁缩放）。顶栏有「返回主页」，回到 `index.html#book/<当前章>`。左右滑动（以及 ← / →）切换章节，滑动要避开表格、公式和链接。`original.html#book/ch01`、`original.html#book/preface` 直达对应章。`index.html` 里所有读原文的入口都走 `bookHref`：原书卡片「阅读本章原文」、笔记页「读本章原书」、笔记正文里改写过的原书章节链接、学习路线的「原文」和「第 11 版前言」。这些是带 `data-book-id` 的链接，主题切换和「另一份副本探测到阅读器已上线」时用 `refreshBookLinks` 一起改 href。另一份副本里会先探测 Pages 上 `original.html` 是否已上线，未上线时暂指首页的 `#book/` 路由，上线后自动改指。`classic.html` 只做旧地址跳转，不要把四模块页面搬回去。改阅读器时先确认原文、公式和图片还能打开。
+- 原文入口是 **`original.html`**：只读原书（前言 + 37 章），没有学习路线、笔记和实验。样式跟 `index.html` 同一套（侧栏、顶栏、夜间主题、锁缩放）。顶栏有「返回主页」，回到 `index.html#book/<当前章>`。左右滑动（以及 ← / →）切换章节，滑动要避开表格、公式和链接。`original.html#book/ch01`、`original.html#book/preface` 直达对应章。`index.html` 里所有读原文的入口都走 `bookHref`：原书卡片「阅读本章原文」、笔记页「读本章原书」、笔记正文里改写过的原书章节链接、学习路线的「原文」和「第 11 版前言」。这些是带 `data-book-id` 的链接，主题切换和「另一份副本探测到阅读器已上线」时用 `refreshBookLinks` 一起改 href。另一份副本里会先探测 Pages 上 `original.html` 是否已上线，未上线时暂指首页的 `#book/` 路由，上线后自动改指。改阅读器时先确认原文、公式和图片还能打开。
 - 笔记里引用的少量原书图和例题编号是学习笔记的一部分，照常保留；不要借改笔记之名把整章正文抄进笔记。
 
 ## 交互与主题约定（2026-12-20 重做版）
@@ -73,7 +73,6 @@ John C. Hull《期权、期货及其他衍生产品》（Options, Futures, and O
 |---|---|
 | `index.html` | 新版主页面（两份运行副本同一份）：导航、四模块、搜索、主题、锁缩放、共享绘图函数、`SYLLABUS` / `LAB_META`。无 hash 时默认原书精读 |
 | `original.html` | 原书阅读器：只渲染 `book/`，风格与 `index.html` 一致，返回主页，左右滑切章 |
-| `classic.html` | 旧地址跳转到 `original.html`（保留 hash），不要恢复成四模块页面 |
 | `chapters/ch01.js`–`ch37.js` | 81 个交互实验，按章懒加载 |
 | `content/notes_bundle.js` | 37 篇笔记 + 学习计划的运行时 bundle（页面只读这个） |
 | `content/notes/`、`content/study_plan.md`、`content/manifest.json` | 笔记与学习计划源文件，只在仓库 |
