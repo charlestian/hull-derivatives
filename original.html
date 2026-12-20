@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(function () {
+  var q = /[?&]theme=(dark|light)(?:&|$)/.exec(location.search);
+  var t = q ? q[1] : null;
+  if (!t) { try { t = localStorage.getItem("hull-theme"); } catch (e) {} }
+  if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="icon" href="data:," />
+<title>原书 · Hull 第 11 版</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-tonal:#edf1f6; --surface-hover:#e2eaf3;
+  --ink:#16202e; --ink-2:#43505f; --muted:#71808f; --outline:#dbe2eb;
+  --blue:#1769e0; --blue-soft:#e7f0fd; --blue-ink:#0b57c4;
+  --green:#137333; --green-soft:#e6f4ea; --red:#c5221f; --red-soft:#fce8e6;
+  --amber:#a35b00; --amber-soft:#fdf0d8; --purple:#7627bb;
+  --navy:#0a1f3c; --navy-2:#122c52; --navy-line:#21395f; --gold:#e2a91c;
+  --shadow:0 1px 3px rgba(10,31,60,.06),0 6px 20px rgba(10,31,60,.05);
+  --shadow-pop:0 14px 44px rgba(10,31,60,.22),0 3px 10px rgba(10,31,60,.12);
+  --radius-lg:18px; --head-h:58px;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.58;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  display:flex;height:100dvh;overflow:hidden}
+button,a{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+#side{flex:none;width:296px;background:var(--navy);color:#dbe5f2;display:flex;flex-direction:column;z-index:70}
+.side-hd{padding:16px 16px 10px}
+.side-hd .k{font-family:var(--serif);font-weight:700;font-size:16px;color:#fff;letter-spacing:.01em}
+.side-search{margin:10px 14px 6px;position:relative}
+.side-search input{width:100%;padding:10px 13px 10px 36px;border-radius:12px;border:1px solid var(--navy-line);
+  background:var(--navy-2);color:#eaf1fa;font-size:13px;outline:none}
+.side-search input::placeholder{color:#7d93b2}
+.side-search input:focus{border-color:#3f6db3;background:#15325e}
+.side-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#7d93b2;fill:none;stroke-width:2;stroke-linecap:round}
+#nav-root{flex:1;overflow-y:auto;padding:6px 10px 18px;scrollbar-width:thin;scrollbar-color:#2a4470 transparent}
+.phase-h{width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;
+  color:#9db2cd;padding:12px 8px 6px;text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.03em}
+.phase-h .pn{flex:1;line-height:1.35}
+.phase-h .car{transition:transform .18s;font-size:10px;color:#6d84a5}
+.phase.closed .car{transform:rotate(-90deg)}
+.phase.closed .phase-items{display:none}
+.ch-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;cursor:pointer;
+  color:#c9d7ea;padding:7px 8px;border-radius:11px;text-align:left}
+.ch-item:hover{background:#132b4f}
+.ch-item .no{flex:none;width:26px;height:26px;border-radius:8px;background:#162f57;color:#9db2cd;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.ch-item .nm{flex:1;min-width:0;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-item .bg{flex:none;font-size:10.5px;color:#7d93b2}
+.ch-item.active{background:#1a3a6b;color:#fff}
+.ch-item.active .no{background:var(--gold);color:#231603}
+.ch-item.active .nm{font-weight:700}
+.ch-item.active .bg{color:#bcd0ec}
+.nav-empty{padding:22px 12px;color:#8fa5c2;font-size:13px;text-align:center}
+.sheet-grab{display:none}
+#backdrop{position:fixed;inset:0;background:rgba(7,18,36,.45);z-index:65;opacity:0;pointer-events:none;transition:opacity .2s}
+#backdrop.open{opacity:1;pointer-events:auto}
+
+#scroll{flex:1;min-width:0;overflow-y:auto;height:100dvh;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){#scroll{scroll-behavior:auto}}
+header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;align-items:center;gap:10px;
+  padding:0 16px;background:rgba(243,245,248,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--outline)}
+#progress{position:sticky;top:var(--head-h);z-index:49;height:3px;background:transparent;margin-bottom:-3px}
+#progress i{display:block;height:100%;width:0;background:var(--gold);border-radius:0 3px 3px 0;transition:width .12s linear}
+.ch-pick{display:none;align-items:center;gap:8px;border:1px solid var(--outline);background:var(--surface);
+  border-radius:12px;padding:7px 11px;cursor:pointer;min-width:0;box-shadow:var(--shadow)}
+.ch-pick .no{flex:none;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.ch-pick .nm{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-pick .car{color:var(--muted);font-size:10px;flex:none}
+.crumb{min-width:0;flex:1}
+.crumb .t{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--outline);background:var(--surface);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-2);text-decoration:none}
+.hbtn:hover{color:var(--blue-ink);border-color:#b9cbe4}
+.hbtn:disabled{opacity:.35;cursor:not-allowed}
+.hbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.home{width:auto;padding:0 14px;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.hbtn.home svg{width:16px;height:16px}
+.stage-in{max-width:1060px;margin:0 auto;padding:18px 20px 10px}
+#pager{max-width:1060px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pg{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--outline);background:var(--surface);
+  border-radius:16px;padding:13px 16px;cursor:pointer;box-shadow:var(--shadow);min-width:0}
+.pg:hover{border-color:#b9cbe4}
+.pg.next{flex-direction:row-reverse;text-align:right}
+.pg:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.pg .arr{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:700}
+.pg .lb{font-size:11px;color:var(--muted);font-weight:600}
+.pg .tt{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .tx{min-width:0;flex:1}
+
+.doc-shell{max-width:860px;margin:0 auto}
+.doc-card{
+  background:var(--surface);border:1px solid var(--outline);border-radius:var(--radius-lg);
+  padding:26px 28px;box-shadow:var(--shadow);
+  font-size:15px;line-height:1.82;color:var(--ink);overflow-wrap:anywhere;
+}
+.doc-card h1,.doc-card h2,.doc-card h3{scroll-margin-top:calc(var(--head-h) + 14px)}
+.doc-card h1{font-family:var(--serif);font-size:22px;line-height:1.35;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--outline)}
+.doc-card h2{font-family:var(--serif);font-size:18px;line-height:1.4;margin:26px 0 10px;color:var(--ink);padding-left:0;border-left:0}
+.doc-card h2::before{content:"";display:block;width:30px;height:3px;border-radius:2px;background:var(--gold);margin-bottom:8px}
+.doc-card h3{font-size:15.5px;line-height:1.45;margin:20px 0 8px;color:var(--ink)}
+.doc-card h4{font-size:14.5px;margin:16px 0 6px;color:var(--ink-2)}
+.doc-card p{margin:0 0 12px}
+.doc-card ul,.doc-card ol{margin:0 0 14px;padding-left:22px}
+.doc-card li{margin-bottom:5px}
+.doc-card a{color:var(--blue);text-decoration:none;font-weight:500}
+.doc-card a:hover{text-decoration:underline}
+.doc-card img{max-width:100%;height:auto;display:block;margin:16px auto;border-radius:12px;border:1px solid var(--outline);background:#fff;padding:4px}
+.table-scroll{width:100%;overflow-x:auto;margin:14px 0;border-radius:12px;border:1px solid var(--outline);touch-action:pan-x pan-y}
+.doc-card table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.55;min-width:420px}
+.doc-card th,.doc-card td{padding:9px 12px;border-bottom:1px solid var(--outline);text-align:left;vertical-align:top}
+.doc-card th{background:var(--surface-tonal);font-weight:700;color:var(--ink);white-space:nowrap}
+.doc-card tr:last-child td{border-bottom:none}
+.doc-card tr:nth-child(even) td{background:#fafcff}
+.doc-card .katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:12px 0}
+.toc{background:var(--surface);border:1px solid var(--outline);border-radius:15px;padding:6px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.toc summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2);list-style:none;display:flex;align-items:center;justify-content:space-between;padding:9px 0}
+.toc summary::-webkit-details-marker{display:none}
+.toc-list{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 13px}
+.toc-list button{font-size:12.5px;padding:6px 12px;border-radius:999px;background:var(--surface-tonal);border:0;color:var(--ink-2);cursor:pointer;font-weight:600;text-align:left}
+.toc-list button:hover{background:var(--blue-soft);color:var(--blue-ink)}
+.loading-box{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
+
+:root{color-scheme:light}
+#btn-theme .ic-sun{display:none}
+html[data-theme="dark"] #btn-theme .ic-sun{display:block}
+html[data-theme="dark"] #btn-theme .ic-moon{display:none}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0a1220; --surface:#121e33; --surface-tonal:#192942; --surface-hover:#203453;
+  --ink:#e7eef8; --ink-2:#b9c7db; --muted:#92a4bd; --outline:#263854;
+  --blue:#7aa7f0; --blue-soft:#1b2f52; --blue-ink:#a3c0f6;
+  --green:#6fce9b; --green-soft:#15301f; --gold:#e8b73a;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.28);
+  --shadow-pop:0 14px 44px rgba(0,0,0,.55),0 3px 10px rgba(0,0,0,.4);
+}
+html[data-theme="dark"] #side{background:#081627;border-right:1px solid #1d3050}
+html[data-theme="dark"] header.bar{background:rgba(10,18,32,.88)}
+html[data-theme="dark"] .ch-pick .no{background:#2b4a7d}
+html[data-theme="dark"] .hbtn:hover,html[data-theme="dark"] .pg:hover{border-color:#3a5784}
+html[data-theme="dark"] #backdrop{background:rgba(3,7,14,.65)}
+html[data-theme="dark"] .doc-card tr:nth-child(even) td{background:#152440}
+html[data-theme="dark"] .doc-card img{background:#eef2f8}
+
+@media (max-width:979px){
+  :root{--head-h:56px}
+  #side{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:84dvh;border-radius:24px 24px 0 0;
+    z-index:80;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #side.open{display:flex;animation:sheetup .26s cubic-bezier(.2,.85,.25,1)}
+  @keyframes sheetup{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){#side.open{animation:none}}
+  .sheet-grab{display:block;width:42px;height:5px;border-radius:3px;background:#33507e;margin:10px auto 2px;flex:none}
+  .side-hd{padding:8px 18px 4px}
+  .ch-item{padding:10px 9px}
+  .ch-item .nm{font-size:14px}
+  .crumb{display:none}
+  .ch-pick{display:flex;flex:1}
+  header.bar{padding:0 10px;gap:8px}
+  .hbtn.home{padding:0 10px}
+  .stage-in{padding:14px 13px 6px}
+  #pager{padding:6px 13px calc(28px + env(safe-area-inset-bottom,0px));gap:9px}
+  .pg{padding:11px 12px;gap:9px}
+  .pg .tt{font-size:12.5px;white-space:normal;line-height:1.35}
+}
+@media (max-width:560px){
+  .doc-card{padding:18px 16px;font-size:14.5px;line-height:1.78}
+  .doc-card table{min-width:0;font-size:12.5px}
+  .doc-card th,.doc-card td{padding:7px 8px;white-space:normal}
+}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="章节目录">
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="side-hd"><div class="k">原书 · 第 11 版</div></div>
+  <div class="side-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="nav-search" placeholder="筛章节" aria-label="筛选章节" />
+  </div>
+  <div id="nav-root"></div>
+</aside>
+<div id="backdrop"></div>
+<div id="scroll">
+  <header class="bar">
+    <button class="ch-pick" id="ch-pick" type="button" aria-haspopup="dialog">
+      <span class="no" id="pick-no">序</span><span class="nm" id="pick-nm">前言</span><span class="car">▾</span>
+    </button>
+    <div class="crumb"><div class="t" id="crumb-t">前言（第 11 版序）</div><div class="s" id="crumb-s">Hull《期权、期货及其他衍生产品》</div></div>
+    <a class="hbtn home" id="btn-home" href="index.html#book/preface" aria-label="返回主页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+      <span>返回主页</span>
+    </a>
+    <button class="hbtn" id="btn-theme" type="button" aria-label="切换夜晚模式">
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="hbtn" id="btn-prev" type="button" aria-label="上一章"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="hbtn" id="btn-next" type="button" aria-label="下一章"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </header>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <main class="stage-in" id="stage"></main>
+  <nav id="pager" aria-label="章节翻页"></nav>
+</div>
+<script>
+(function () {
+"use strict";
+var SYLLABUS = [
+  { part: "阶段一 · 衍生品基石与线性产品（第1–7章）", chapters: [
+    { id: "ch01", title: "第1章 衍生品市场导论" }, { id: "ch02", title: "第2章 期货与清算机制" },
+    { id: "ch03", title: "第3章 期货对冲策略" }, { id: "ch04", title: "第4章 利率基础" },
+    { id: "ch05", title: "第5章 远期与期货定价" }, { id: "ch06", title: "第6章 利率期货" },
+    { id: "ch07", title: "第7章 互换合约" }
+  ]},
+  { part: "阶段二 · 危机演进与估值调节（第8–9章）", chapters: [
+    { id: "ch08", title: "第8章 证券化与金融危机" }, { id: "ch09", title: "第9章 价值调节量 XVA" }
+  ]},
+  { part: "阶段三 · 期权世界与 BSM 核心（第10–19章）", chapters: [
+    { id: "ch10", title: "第10章 期权市场机制" }, { id: "ch11", title: "第11章 期权价格性质" },
+    { id: "ch12", title: "第12章 期权交易策略" }, { id: "ch13", title: "第13章 二叉树定价" },
+    { id: "ch14", title: "第14章 维纳过程与伊藤引理" }, { id: "ch15", title: "第15章 BSM 定价模型" },
+    { id: "ch16", title: "第16章 雇员股票期权" }, { id: "ch17", title: "第17章 股指与货币期权" },
+    { id: "ch18", title: "第18章 期货期权定价" }, { id: "ch19", title: "第19章 希腊值风险指标" }
+  ]},
+  { part: "阶段四 · 波动率、数值法与风控（第20–23章）", chapters: [
+    { id: "ch20", title: "第20章 波动率微笑" }, { id: "ch21", title: "第21章 数值方法" },
+    { id: "ch22", title: "第22章 在险价值 VaR/ES" }, { id: "ch23", title: "第23章 波动率估计 GARCH" }
+  ]},
+  { part: "阶段五 · 信用、奇异与进阶定价（第24–28章）", chapters: [
+    { id: "ch24", title: "第24章 信用风险" }, { id: "ch25", title: "第25章 信用衍生品 CDS/CDO" },
+    { id: "ch26", title: "第26章 奇异期权" }, { id: "ch27", title: "第27章 模型与数值算法" },
+    { id: "ch28", title: "第28章 鞅与测度" }
+  ]},
+  { part: "阶段六 · 利率模型、能源实物与案例（第29–37章）", chapters: [
+    { id: "ch29", title: "第29章 利率衍生产品" }, { id: "ch30", title: "第30章 凸性与 Quanto 调整" },
+    { id: "ch31", title: "第31章 均衡利率模型" }, { id: "ch32", title: "第32章 无套利利率模型" },
+    { id: "ch33", title: "第33章 远期利率模型 HJM/LMM" }, { id: "ch34", title: "第34章 互换再探讨" },
+    { id: "ch35", title: "第35章 能源商品衍生品" }, { id: "ch36", title: "第36章 实物期权" },
+    { id: "ch37", title: "第37章 金融损失案例" }
+  ]}
+];
+var ALL = SYLLABUS.reduce(function (a, g) { return a.concat(g.chapters); }, []);
+var MAP = {};
+ALL.forEach(function (c) { MAP[c.id] = c; });
+var SEQ = [{ id: "preface", title: "前言（第 11 版序）" }].concat(ALL);
+var chapter = "preface", token = 0, closedPhases = {};
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+function num(id) { return id === "preface" ? "序" : String(parseInt(id.slice(2), 10)); }
+function shortName(ch) { return ch.title.replace(/^第\d+章\s*/, ""); }
+function titleOf(id) { return id === "preface" ? "前言（第 11 版序）" : MAP[id].title; }
+
+function loadBook(key) {
+  return new Promise(function (resolve, reject) {
+    if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === "string") { resolve(window.BOOK_PAGES[key]); return; }
+    var s = document.createElement("script");
+    s.src = "book/js/" + key + ".js?v=1";
+    s.onload = function () {
+      if (window.BOOK_PAGES && typeof window.BOOK_PAGES[key] === "string") resolve(window.BOOK_PAGES[key]);
+      else reject(new Error("empty"));
+    };
+    s.onerror = function () { reject(new Error("fail")); };
+    document.head.appendChild(s);
+  });
+}
+function renderMath(el) {
+  if (!el || !window.renderMathInElement) return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+      throwOnError: false
+    });
+  } catch (_) {}
+}
+function enhanceTables(root) {
+  root.querySelectorAll("table").forEach(function (tbl) {
+    if (tbl.parentElement && tbl.parentElement.classList.contains("table-scroll")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "table-scroll";
+    tbl.parentNode.insertBefore(wrap, tbl);
+    wrap.appendChild(tbl);
+  });
+}
+function buildToc(art) {
+  var hs = Array.prototype.slice.call(art.querySelectorAll("h2"));
+  if (hs.length < 2) return "";
+  return '<details class="toc"' + (window.innerWidth > 979 ? " open" : "") + "><summary><span>本章速跳 · 共 " +
+    hs.length + ' 节</span><span>▾</span></summary><div class="toc-list">' +
+    hs.map(function (h, i) {
+      if (!h.id) h.id = "sec-" + i;
+      return '<button type="button" data-sec="' + h.id + '">' + esc(h.textContent.trim()) + "</button>";
+    }).join("") + "</div></details>";
+}
+function wireToc(root) {
+  root.querySelectorAll("[data-sec]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById(b.getAttribute("data-sec"));
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+
+function renderNav() {
+  var q = ($("nav-search").value || "").trim().toLowerCase();
+  var html = "";
+  if (!q || "前言序preface".indexOf(q) > -1 || "前言".indexOf(q) > -1) {
+    html += '<button class="ch-item' + (chapter === "preface" ? " active" : "") +
+      '" type="button" data-ch="preface" style="margin-top:6px"><span class="no">序</span><span class="nm">前言（第 11 版序）</span></button>';
+  }
+  var any = html !== "";
+  SYLLABUS.forEach(function (g, gi) {
+    var items = g.chapters.filter(function (c) {
+      return !q || c.title.toLowerCase().indexOf(q) > -1 || c.id.indexOf(q) > -1;
+    });
+    if (!items.length) return;
+    any = true;
+    var hasActive = items.some(function (c) { return c.id === chapter; });
+    var closed = !q && !hasActive && closedPhases[gi];
+    html += '<div class="phase' + (closed ? " closed" : "") + '"><button class="phase-h" type="button" data-phase="' + gi +
+      '" aria-expanded="' + !closed + '"><span class="pn">' + esc(g.part) +
+      '</span><span class="car">▾</span></button><div class="phase-items">' +
+      items.map(function (c) {
+        return '<button class="ch-item' + (c.id === chapter ? " active" : "") + '" type="button" data-ch="' + c.id +
+          '"><span class="no">' + num(c.id) + '</span><span class="nm">' + esc(shortName(c)) + "</span></button>";
+      }).join("") + "</div></div>";
+  });
+  if (!any) html = '<div class="nav-empty">没有匹配的章节</div>';
+  $("nav-root").innerHTML = html;
+  $("nav-root").querySelectorAll("[data-ch]").forEach(function (b) {
+    b.addEventListener("click", function () { closeSheet(); navigate(b.getAttribute("data-ch")); });
+  });
+  $("nav-root").querySelectorAll("[data-phase]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var box = b.parentElement;
+      box.classList.toggle("closed");
+      closedPhases[b.getAttribute("data-phase")] = box.classList.contains("closed");
+      b.setAttribute("aria-expanded", String(!box.classList.contains("closed")));
+    });
+  });
+}
+function syncChrome() {
+  var title = titleOf(chapter);
+  $("crumb-t").textContent = title;
+  $("crumb-s").textContent = chapter === "preface" ? "Hull《期权、期货及其他衍生产品》" : "原书精读";
+  $("pick-no").textContent = num(chapter);
+  $("pick-nm").textContent = chapter === "preface" ? "前言（第 11 版序）" : shortName(MAP[chapter]);
+  document.title = title + " · 原书";
+  $("btn-home").setAttribute("href", withTheme("index.html#book/" + chapter));
+  var i = SEQ.findIndex(function (c) { return c.id === chapter; });
+  $("btn-prev").disabled = i <= 0;
+  $("btn-next").disabled = i < 0 || i >= SEQ.length - 1;
+  function card(c, dir) {
+    if (!c) return '<button class="pg ' + dir + '" disabled><span class="arr">' + (dir === "next" ? "→" : "←") +
+      '</span><span class="tx"><span class="lb">' + (dir === "next" ? "已是最后一章" : "已是开篇") + "</span></span></button>";
+    return '<button class="pg ' + dir + '" type="button" data-go="' + c.id + '"><span class="arr">' + (dir === "next" ? "→" : "←") +
+      '</span><span class="tx"><span class="lb">' + (dir === "next" ? "下一章" : "上一章") +
+      '</span><div class="tt">' + esc(c.title) + "</div></span></button>";
+  }
+  $("pager").innerHTML = card(SEQ[i - 1], "prev") + card(SEQ[i + 1], "next");
+  $("pager").querySelectorAll("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () { navigate(b.getAttribute("data-go")); });
+  });
+}
+function step(d) {
+  var i = SEQ.findIndex(function (c) { return c.id === chapter; });
+  if (SEQ[i + d]) navigate(SEQ[i + d].id);
+}
+function openSheet() {
+  $("side").classList.add("open"); $("backdrop").classList.add("open");
+  var a = $("nav-root").querySelector(".ch-item.active");
+  if (a) setTimeout(function () { a.scrollIntoView({ block: "center" }); }, 60);
+}
+function closeSheet() { $("side").classList.remove("open"); $("backdrop").classList.remove("open"); }
+
+function show(html) {
+  var stage = $("stage");
+  stage.innerHTML = '<div class="doc-shell"><div id="toc-slot"></div><article class="doc-card" id="doc-article">' + html + "</article></div>";
+  var art = $("doc-article");
+  enhanceTables(art);
+  $("toc-slot").innerHTML = buildToc(art);
+  wireToc($("toc-slot"));
+  renderMath(art);
+  art.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+}
+function navigate(id, skipHash) {
+  if (id !== "preface" && !MAP[id]) id = "ch01";
+  chapter = id;
+  var my = ++token;
+  var hash = "#book/" + id;
+  if (!skipHash && location.hash !== hash) {
+    try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (_) {}
+  }
+  renderNav(); syncChrome();
+  $("scroll").scrollTop = 0;
+  $("progress").firstElementChild.style.width = "0";
+  $("stage").innerHTML = '<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在打开' + esc(titleOf(id)) + "…</div></div></div>";
+  loadBook(id).then(function (html) {
+    if (my !== token) return;
+    show(html);
+  }).catch(function () {
+    if (my === token) $("stage").innerHTML = '<div class="doc-shell"><div class="doc-card"><div class="loading-box">这一章没打开，刷新再试。</div></div></div>';
+  });
+}
+function parseRoute(h) {
+  var c = (h || "").replace(/^#/, "").trim();
+  if (!c) return null;
+  var id = c.indexOf("/") >= 0 ? c.split("/").pop() : c;
+  if (id === "preface" || MAP[id]) return id;
+  return null;
+}
+
+$("nav-search").addEventListener("input", renderNav);
+$("ch-pick").addEventListener("click", openSheet);
+$("backdrop").addEventListener("click", closeSheet);
+$("btn-prev").addEventListener("click", function () { step(-1); });
+$("btn-next").addEventListener("click", function () { step(1); });
+function withTheme(href) {
+  var t = document.documentElement.getAttribute("data-theme");
+  if (t !== "dark" && t !== "light") return href;
+  var hash = "", i = href.indexOf("#");
+  if (i >= 0) { hash = href.slice(i); href = href.slice(0, i); }
+  href = href.replace(/([?&])theme=(?:dark|light)&/g, "$1").replace(/([?&])theme=(?:dark|light)$/g, "");
+  return href + (href.indexOf("?") >= 0 ? "&" : "?") + "theme=" + t + hash;
+}
+function syncThemeBtn() {
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  $("btn-theme").setAttribute("aria-label", dark ? "切换到白天模式" : "切换到夜晚模式");
+  $("btn-theme").setAttribute("aria-pressed", String(dark));
+}
+syncThemeBtn();
+$("btn-theme").addEventListener("click", function () {
+  var top = $("scroll").scrollTop;
+  var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("hull-theme", next); } catch (_) {}
+  try {
+    var u = new URL(location.href);
+    u.searchParams.set("theme", next);
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  } catch (_) {}
+  syncThemeBtn();
+  $("btn-home").setAttribute("href", withTheme("index.html#book/" + chapter));
+  $("scroll").scrollTop = top;
+});
+window.addEventListener("pageshow", function () {
+  var q = /[?&]theme=(dark|light)(?:&|$)/.exec(location.search);
+  var t = q ? q[1] : null;
+  if (!t) { try { t = localStorage.getItem("hull-theme"); } catch (e) {} }
+  if ((t === "dark" || t === "light") && document.documentElement.getAttribute("data-theme") !== t) {
+    document.documentElement.setAttribute("data-theme", t);
+    syncThemeBtn();
+    $("btn-home").setAttribute("href", withTheme("index.html#book/" + chapter));
+  }
+});
+document.addEventListener("keydown", function (e) {
+  var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.key === "Escape") { closeSheet(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight") step(1);
+});
+window.addEventListener("hashchange", function () {
+  var id = parseRoute(location.hash);
+  if (id && id !== chapter) navigate(id, true);
+});
+$("scroll").addEventListener("scroll", function () {
+  var el = this, max = el.scrollHeight - el.clientHeight;
+  $("progress").firstElementChild.style.width = (max > 200 ? Math.min(100, el.scrollTop / max * 100) : 0) + "%";
+}, { passive: true });
+
+var t0 = null;
+$("scroll").addEventListener("touchstart", function (e) {
+  if (e.touches.length !== 1 || e.target.closest("input,a,button,.table-scroll,.katex-display,pre,.toc")) { t0 = null; return; }
+  t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+$("scroll").addEventListener("touchend", function (e) {
+  if (!t0) return;
+  var dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y;
+  if (Date.now() - t0.t < 700 && Math.abs(dx) > 72 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+  t0 = null;
+}, { passive: true });
+window.__onKatexReady = function () { var art = $("doc-article"); if (art) renderMath(art); };
+
+document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+document.addEventListener("gesturechange", function (e) { e.preventDefault(); });
+document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener("wheel", function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+document.addEventListener("keydown", function (e) {
+  if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].indexOf(e.key) > -1) e.preventDefault();
+});
+var lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  var now = Date.now();
+  if (now - lastTouchEnd <= 320 && !e.target.closest("input,button,a")) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+
+var init = parseRoute(location.hash);
+navigate(init || "preface", true);
+})();
+</script>
+</body>
+</html>

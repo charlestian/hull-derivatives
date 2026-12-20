@@ -4,7 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<script>document.documentElement.setAttribute("data-theme", window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<script>
+(function () {
+  var q = /[?&]theme=(dark|light)(?:&|$)/.exec(location.search);
+  var t = q ? q[1] : null;
+  if (!t) { try { t = localStorage.getItem("hull-theme"); } catch (e) {} }
+  if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <link rel="icon" href="data:," />
 <title>Hull Derivatives · 期权、期货及其他衍生产品</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
@@ -448,8 +456,9 @@ input[type=range]::-moz-range-thumb{
 .mini-btn{
   border:1px solid var(--outline);background:var(--surface);color:var(--ink-2);
   padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
-  transition:all .14s;
+  transition:all .14s;text-decoration:none;display:inline-flex;align-items:center;
 }
+.mini-btn:visited{color:var(--ink-2)}
 .mini-btn:hover{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
 .mini-btn.lab{background:var(--blue-soft);color:var(--blue-ink);border-color:transparent}
 .mini-btn.lab:hover{background:#d3e3fd}
@@ -988,22 +997,37 @@ function enhanceDocTables(container) {
 "use strict";
 var ORIGIN = "https://charlestian.github.io/hull-derivatives/";
 /* 同一份 index.html 两处运行（见仓库 AGENT.md）：
-   - GitHub Pages / 本地克隆（仓库布局）：chapters/、content/、classic.html 都在根目录，用相对路径；
+   - GitHub Pages / 本地克隆（仓库布局）：chapters/、content/、original.html 都在根目录，用相对路径；
    - 自包含托管（index.html + assets/）：内容在 assets/ 下，原书阅读器去 Pages。 */
-var REPO_LAYOUT = location.protocol === "file:" || /(^|\.)github\.io$/.test(location.hostname);
+var REPO_LAYOUT = location.protocol === "file:"
+  || /(^|\.)github\.io$/.test(location.hostname)
+  || location.hostname === "localhost"
+  || location.hostname === "127.0.0.1"
+  || location.hostname === "[::1]";
 var CONTENT_BASE = REPO_LAYOUT ? "" : "assets/";
 var BOOK_BASE = REPO_LAYOUT ? "" : ORIGIN;
-/* 原书阅读器：仓库布局下就是同目录 classic.html；非仓库布局下先指向 Pages 现行首页的
-   #book/ 路由，探测到 classic.html 已上线（新版同步到仓库之后）就自动改指它，
-   免得新版首页上线后原文按钮跳回卡片页打转。探测失败就保持原链接。 */
+/* 原书阅读器是同目录 original.html。非仓库布局先指向 Pages 首页的 #book/ 路由，
+   探测到 original.html 已上线就改指它。探测失败就保持原链接。 */
 var classicReady = REPO_LAYOUT;
-function bookHref(id) { return BOOK_BASE + (classicReady ? "classic.html" : "") + "#book/" + id; }
+function withTheme(href) {
+  var t = document.documentElement.getAttribute("data-theme");
+  if (t !== "dark" && t !== "light") return href;
+  var hash = "", i = href.indexOf("#");
+  if (i >= 0) { hash = href.slice(i); href = href.slice(0, i); }
+  href = href.replace(/([?&])theme=(?:dark|light)&/g, "$1").replace(/([?&])theme=(?:dark|light)$/g, "");
+  return href + (href.indexOf("?") >= 0 ? "&" : "?") + "theme=" + t + hash;
+}
+function bookHref(id) { return withTheme(BOOK_BASE + (classicReady ? "original.html" : "") + "#book/" + id); }
+function refreshBookLinks() {
+  document.querySelectorAll("[data-book-id]").forEach(function (a) {
+    a.href = bookHref(a.getAttribute("data-book-id"));
+  });
+}
 if (!REPO_LAYOUT && window.fetch) {
-  fetch(ORIGIN + "classic.html", { method: "HEAD" }).then(function (r) {
+  fetch(ORIGIN + "original.html", { method: "HEAD" }).then(function (r) {
     if (!r.ok) return;
     classicReady = true;
-    var a = document.getElementById("btn-book-origin");
-    if (a) a.href = bookHref(a.getAttribute("data-book-id"));
+    refreshBookLinks();
   }).catch(function () {});
 }
 var ICONS = {
@@ -1018,7 +1042,7 @@ var MODES = [
   { id: "note", name: "精讲笔记" },
   { id: "lab",  name: "交互实验" }
 ];
-var mode = "lab", chapter = "ch01", renderToken = 0;
+var mode = "book", chapter = "ch01", renderToken = 0;
 var pendingTab = null, pendingMark = null;
 var closedPhases = {};
 var $ = function (id) { return document.getElementById(id); };
@@ -1061,7 +1085,8 @@ function buildModeBars() {
     return '<button type="button" data-mode="' + m.id + '">' + ICONS[m.id] + m.name + "</button>";
   }).join("");
   $("tabbar").innerHTML = MODES.map(function (m) {
-    return '<button type="button" data-mode="' + m.id + '">' + ICONS[m.id] + "<span>" + m.name + "</span></button>";
+    var label = m.id === "book" ? "主页" : m.name;
+    return '<button type="button" data-mode="' + m.id + '">' + ICONS[m.id] + "<span>" + label + "</span></button>";
   }).join("");
   document.querySelectorAll("#modes button, #tabbar button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -1201,7 +1226,7 @@ function renderNote(stage, ch, md) {
   stage.innerHTML =
     '<div class="doc-shell"><div class="doc-bar"><div class="doc-bar-left">' +
     '<span class="doc-tag note">精讲笔记</span><span class="doc-tag">' + esc(ch.title) + "</span></div>" +
-    '<div class="doc-actions"><button class="mini-btn" type="button" data-nav="book">读本章原书</button>' +
+    '<div class="doc-actions"><a class="mini-btn" data-book-id="' + ch.id + '" href="' + bookHref(ch.id) + '">读本章原书</a>' +
     '<button class="mini-btn lab" type="button" data-nav="lab">做本章实验（' + esc((LAB_META[ch.id] || {}).badge || "") + "）</button></div></div>" +
     '<div id="toc-slot"></div><article class="doc-card" id="doc-article"></article></div>';
   stage.querySelectorAll("[data-nav]").forEach(function (b) {
@@ -1217,7 +1242,16 @@ function renderNote(stage, ch, md) {
 function finishDoc(art) {
   enhanceDocTables(art);
   renderMath(art);
-  art.querySelectorAll('a[href^="http"]').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+  art.querySelectorAll('a[href^="#book/"]').forEach(function (a) {
+    var id = a.getAttribute("href").replace(/^#book\//, "").split(/[?#]/)[0];
+    if (id !== "preface" && !/^ch\d{2}$/.test(id)) return;
+    a.setAttribute("data-book-id", id);
+    a.href = bookHref(id);
+  });
+  art.querySelectorAll('a[href^="http"]').forEach(function (a) {
+    if (a.hasAttribute("data-book-id")) return;
+    a.target = "_blank"; a.rel = "noopener";
+  });
 }
 function buildToc(art) {
   var hs = Array.prototype.slice.call(art.querySelectorAll("h2"));
@@ -1265,7 +1299,7 @@ function renderBook(stage, id) {
     "<p>" + esc(isPre ? "第 11 版前言：全书结构、这一版的增补与作者给读者的路线建议。" : ch.summary) + "</p>" +
     (isPre ? "" : '<div class="stars">数理强度 <b>' + esc(ch.stars) + "</b></div>") +
     '<div class="book-acts">' +
-    '<a class="btn gold" id="btn-book-origin" data-book-id="' + id + '" href="' + bookHref(id) + '" target="_blank" rel="noopener">在原书阅读器读本章原文 ↗</a>' +
+    '<a class="btn gold" id="btn-book-origin" data-book-id="' + id + '" href="' + bookHref(id) + '">阅读本章原文</a>' +
     (isPre
       ? '<button class="btn ghost" type="button" data-go="lab/ch01">从第 1 章实验开始</button>'
       : '<button class="btn ghost" type="button" data-go="note/' + id + '">精讲笔记</button>' +
@@ -1304,14 +1338,14 @@ function renderPlan(stage) {
           return '<div class="plan-row"><div class="plan-info"><div class="plan-title">' + esc(c.title) +
             ' <span class="plan-stars">' + esc(c.stars) + '</span></div><div class="plan-sub">' + esc(c.summary) + "</div></div>" +
             '<div class="plan-btns">' +
-            '<button class="mini-btn" type="button" data-go="book/' + c.id + '">原文</button>' +
+            '<a class="mini-btn" data-book-id="' + c.id + '" href="' + bookHref(c.id) + '">原文</a>' +
             '<button class="mini-btn" type="button" data-go="note/' + c.id + '">笔记</button>' +
             '<button class="mini-btn lab" type="button" data-go="lab/' + c.id + '">' + esc((LAB_META[c.id] || {}).badge || "实验") + "</button>" +
             "</div></div>";
         }).join("") + "</section>";
     }).join("") +
     '<div class="card" style="display:flex;flex-wrap:wrap;gap:9px;justify-content:center">' +
-    '<button class="btn plain" type="button" data-go="book/preface">第 11 版前言</button>' +
+    '<a class="btn plain" data-book-id="preface" href="' + bookHref("preface") + '">第 11 版前言</a>' +
     '<button class="btn blue" type="button" id="btn-raw-plan">原始学习计划文档</button>' +
     '<div id="raw-plan-box" style="display:none;width:100%;text-align:left"></div></div>';
   stage.querySelectorAll("[data-go]").forEach(function (b) {
@@ -1340,7 +1374,7 @@ function renderPlan(stage) {
 
 /* ---------- routing ---------- */
 function navigate(m, id, skipHash) {
-  if (!MODES.some(function (x) { return x.id === m; })) m = "lab";
+  if (!MODES.some(function (x) { return x.id === m; })) m = "book";
   if (m !== "plan" && !(m === "book" && id === "preface") && !CHAPTER_MAP[id]) id = "ch01";
   var old = window.LAB_CHAPTERS[chapter];
   if (mode === "lab" && old && old.cleanup && (m !== "lab" || id !== chapter)) { try { old.cleanup(); } catch (_) {} }
@@ -1348,7 +1382,9 @@ function navigate(m, id, skipHash) {
   if (m !== "plan") chapter = id;
   var token = ++renderToken;
   var hash = m === "plan" ? "#plan" : "#" + m + "/" + chapter;
-  if (!skipHash && location.hash !== hash) { try { history.replaceState(null, "", hash); } catch (_) {} }
+  if (!skipHash && location.hash !== hash) {
+    try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (_) {}
+  }
   syncChrome(); renderNav();
   $("scroll").scrollTop = 0;
   var stage = $("stage");
@@ -1475,13 +1511,35 @@ function syncThemeBtn() {
   $("btn-theme").setAttribute("aria-pressed", String(dark));
 }
 syncThemeBtn();
+function rememberTheme(next) {
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("hull-theme", next); } catch (_) {}
+  try {
+    var u = new URL(location.href);
+    u.searchParams.set("theme", next);
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  } catch (_) {}
+  refreshBookLinks();
+}
 $("btn-theme").addEventListener("click", function () {
   var sc = $("scroll"), top = sc.scrollTop;
-  document.documentElement.setAttribute("data-theme", window.__isDark() ? "light" : "dark");
+  rememberTheme(window.__isDark() ? "light" : "dark");
   syncThemeBtn();
   document.querySelectorAll('input[type=range]').forEach(function (el) { window.paintRange(el); });
   if (mode === "lab") { var m = window.LAB_CHAPTERS[chapter]; if (m && m.onResize) { try { m.onResize(); } catch (_) {} } }
   sc.scrollTop = top;
+});
+window.addEventListener("pageshow", function () {
+  var q = /[?&]theme=(dark|light)(?:&|$)/.exec(location.search);
+  var t = q ? q[1] : null;
+  if (!t) { try { t = localStorage.getItem("hull-theme"); } catch (e) {} }
+  if ((t === "dark" || t === "light") && document.documentElement.getAttribute("data-theme") !== t) {
+    document.documentElement.setAttribute("data-theme", t);
+    syncThemeBtn();
+    document.querySelectorAll('input[type=range]').forEach(function (el) { window.paintRange(el); });
+    if (mode === "lab") { var m = window.LAB_CHAPTERS[chapter]; if (m && m.onResize) { try { m.onResize(); } catch (_) {} } }
+  }
+  refreshBookLinks();
 });
 $("search-close").addEventListener("click", closeSearch);
 $("search-layer").addEventListener("click", function (e) { if (e.target === this) closeSearch(); });
@@ -1561,7 +1619,7 @@ document.addEventListener("touchend", function (e) {
 }, { passive: false });
 
 var init = parseRoute(location.hash);
-navigate(init ? init.m : "lab", init ? init.id : "ch01", true);
+navigate(init ? init.m : "book", init ? init.id : "ch01", true);
 })();
 
 </script>
