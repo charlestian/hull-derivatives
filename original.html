@@ -102,6 +102,12 @@ header.bar{position:sticky;top:0;z-index:50;height:var(--head-h);display:flex;al
   border-radius:16px;padding:13px 16px;cursor:pointer;box-shadow:var(--shadow);min-width:0}
 .pg:hover{border-color:#b9cbe4}
 .pg.next{flex-direction:row-reverse;text-align:right}
+#to-top{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;
+  width:44px;height:44px;border-radius:999px;border:1px solid var(--outline);background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+#to-top.show{display:flex}
+#to-top:hover{color:var(--blue);border-color:var(--blue)}
+#to-top svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pg:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .pg .arr{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);
   display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -222,6 +228,9 @@ html[data-theme="dark"] .doc-card img{background:#eef2f8}
   <main class="stage-in" id="stage"></main>
   <nav id="pager" aria-label="章节翻页"></nav>
 </div>
+<button type="button" id="to-top" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>
+</button>
 <script>
 (function () {
 "use strict";
@@ -418,6 +427,7 @@ function navigate(id, skipHash) {
   }
   renderNav(); syncChrome();
   $("scroll").scrollTop = 0;
+  $("to-top").classList.remove("show");
   $("progress").firstElementChild.style.width = "0";
   $("stage").innerHTML = '<div class="doc-shell"><div class="doc-card"><div class="loading-box">正在打开' + esc(titleOf(id)) + "…</div></div></div>";
   loadBook(id).then(function (html) {
@@ -492,7 +502,13 @@ window.addEventListener("hashchange", function () {
 $("scroll").addEventListener("scroll", function () {
   var el = this, max = el.scrollHeight - el.clientHeight;
   $("progress").firstElementChild.style.width = (max > 200 ? Math.min(100, el.scrollTop / max * 100) : 0) + "%";
+  $("to-top").classList.toggle("show", el.scrollTop > 480);
 }, { passive: true });
+$("to-top").addEventListener("click", function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) $("scroll").scrollTop = 0;
+  else $("scroll").scrollTo({ top: 0, behavior: "smooth" });
+});
 
 var t0 = null;
 $("scroll").addEventListener("touchstart", function (e) {
